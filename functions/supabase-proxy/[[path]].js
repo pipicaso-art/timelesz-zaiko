@@ -44,7 +44,9 @@ export async function onRequest(context) {
   const cacheKeyUrl = `https://cache-proxy.internal/${encodeURIComponent(targetUrl + '::' + preferHeader)}`;
   const cacheRequest = new Request(cacheKeyUrl);
 
-  const cached = await cache.match(cacheRequest);
+  // 投稿直後の再読み込み（fetch の cache: 'reload'）は、古いキャッシュを使わず最新を取り直す
+  const wantsFresh = /no-cache/i.test(request.headers.get('Cache-Control') || '');
+  const cached = wantsFresh ? undefined : await cache.match(cacheRequest);
   if (cached) {
     const headers = new Headers(cached.headers);
     headers.set('X-Cache', 'HIT');

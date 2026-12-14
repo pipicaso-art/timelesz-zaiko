@@ -69,7 +69,8 @@ export function StoreList({ prefectureCode }: Props) {
   const [distances, setDistances] = useState<Record<string, number>>({});
   const [showFireworks, setShowFireworks] = useState(false);
 
-  const loadData = useCallback(async () => {
+  // fresh: 投稿直後など、60秒のキャッシュを使わず最新の在庫を取り直すとき true
+  const loadData = useCallback(async (fresh = false) => {
     setLoading(true);
     try {
       // 店舗一覧を取得
@@ -90,7 +91,7 @@ export function StoreList({ prefectureCode }: Props) {
       const since = prefectureCode === 'demo' ? '' : `&created_at=gte.${STOCK_RESET_AT}`;
       const stockRes = await fetch(
         `${SUPABASE_URL}/rest/v1/latest_stock?store_id=in.(${storeIds})&select=*${since}`,
-        { headers: SUPABASE_HEADERS }
+        { headers: SUPABASE_HEADERS, cache: fresh ? 'reload' : 'default' }
       );
       const stockData = await stockRes.json();
 
@@ -357,7 +358,7 @@ export function StoreList({ prefectureCode }: Props) {
         <UpdateModal
           store={selectedStore}
           onClose={() => setSelectedStore(null)}
-          onSuccess={() => { loadData(); setShowFireworks(true); }}
+          onSuccess={() => { loadData(true); setShowFireworks(true); }}
         />
       )}
       <Fireworks show={showFireworks} onDone={() => setShowFireworks(false)} />

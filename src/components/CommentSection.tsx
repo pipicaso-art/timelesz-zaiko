@@ -23,10 +23,11 @@ export function CommentSection({ storeId, onCommentSubmitted }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  async function loadComments() {
+  // fresh: 投稿直後に、60秒のキャッシュを使わず最新を取り直すとき true
+  async function loadComments(fresh = false) {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/comments?store_id=eq.${storeId}&select=id,text,created_at&order=created_at.desc&limit=50`,
-      { headers: SUPABASE_HEADERS }
+      { headers: SUPABASE_HEADERS, cache: fresh ? 'reload' : 'default' }
     );
     const data = await res.json();
     setComments(Array.isArray(data) ? data : []);
@@ -49,7 +50,7 @@ export function CommentSection({ storeId, onCommentSubmitted }: Props) {
       });
       if (res.ok) {
         setText('');
-        await loadComments();
+        await loadComments(true);
         onCommentSubmitted?.();
       }
     } finally {
