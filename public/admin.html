@@ -122,6 +122,11 @@
     <label>目標枚数（枚）</label>
     <input type="number" id="targetCount" placeholder="500000" style="width:150px">
   </div>
+  <div>
+    <label>管理者ログイン（更新するときに必要）</label>
+    <input type="email" id="adminEmail" placeholder="メールアドレス" autocomplete="username" style="width:200px">
+    <input type="password" id="adminPassword" placeholder="パスワード" autocomplete="current-password" style="width:200px; margin-top:4px; display:block">
+  </div>
   <div style="display:flex; gap:8px; align-items:flex-end;">
     <button class="btn-green" onclick="updateSalesCount()">💾 更新する</button>
     <button class="btn-blue" onclick="loadSalesCount()">🔄 現在値を読み込む</button>
@@ -988,6 +993,21 @@ async function loadSalesCount() {
   }
 }
 
+// 管理者としてログインし、そのログインで使うヘッダーを返す
+async function adminHeaders() {
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  if (!email || !password) throw new Error('メールアドレスとパスワードを入力してください');
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  if (!res.ok) throw new Error('ログインできません。メールアドレスとパスワードを確認してください');
+  const { access_token } = await res.json();
+  return { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + access_token };
+}
+
 async function updateSalesCount() {
   const own_count = parseInt(document.getElementById('oriconCount').value) || 0;
   const billboard_count = parseInt(document.getElementById('billboardCount').value) || 0;
@@ -995,12 +1015,21 @@ async function updateSalesCount() {
   const statusEl = document.getElementById('salesStatus');
   statusEl.textContent = '更新中...';
   statusEl.style.color = '#666';
+  let authHeaders;
+  try {
+    authHeaders = await adminHeaders();
+  } catch (e) {
+    statusEl.textContent = '❌ ' + e.message;
+    statusEl.style.color = '#e74c3c';
+    return;
+  }
   const res = await fetch(`${SUPABASE_URL}/rest/v1/song_stats?id=eq.1`, {
     method: 'PATCH',
-    headers: { ...HEADERS, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    headers: { ...authHeaders, 'Content-Type': 'application/json', Prefer: 'return=representation' },
     body: JSON.stringify({ own_count, billboard_count, target, own_date: document.getElementById('oriconDate').value || null, billboard_date: document.getElementById('billboardDate').value || null, updated_at: new Date().toISOString() })
   });
-  if (res.ok) {
+  const updated = res.ok ? await res.json() : [];
+  if (updated.length > 0) {
     const ownPct = ((own_count / target) * 100).toFixed(1);
     const bbPct = ((billboard_count / target) * 100).toFixed(1);
     statusEl.textContent = `✅ 更新完了！ オリコン ${own_count.toLocaleString()}枚 (${ownPct}%) / Billboard ${billboard_count.toLocaleString()}枚 (${bbPct}%)`;
