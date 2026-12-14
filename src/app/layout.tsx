@@ -13,13 +13,13 @@ export const metadata: Metadata = {
     description: '発売されるtimeleszのCD在庫状況を全国のファンで共有！みんなで作るファンサイトです',
     type: 'website',
     locale: 'ja_JP',
-    images: [{ url: '/og-zayu-2.png', width: 1200, height: 630, alt: 'TSZ在庫チェッカー' }],
+    images: [{ url: '/og-zayu-3.png', width: 1200, height: 630, alt: 'TSZ在庫チェッカー' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'TSZ在庫チェッカー',
     description: '発売されるtimeleszのCD在庫状況を全国のファンで共有！みんなで作るファンサイトです',
-    images: ['/og-zayu-2.png'],
+    images: ['/og-zayu-3.png'],
   },
   manifest: '/manifest.json',
   appleWebApp: {
