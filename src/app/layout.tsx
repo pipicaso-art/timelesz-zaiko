@@ -61,12 +61,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>
             </div>
           </div>
-          {/* メンバーカラーの線。ヘッダーの赤と混ざらないように、上に白い線を入れる */}
-          <div className="flex h-1.5 border-t-2 border-white" aria-hidden="true">
-            {['bg-member-red', 'bg-member-purple', 'bg-member-green', 'bg-member-pink', 'bg-member-lime', 'bg-member-aqua', 'bg-member-white'].map((c) => (
-              <span key={c} className={`flex-1 ${c}`} />
-            ))}
-          </div>
         </header>
         <VisitTracker />
         {children}

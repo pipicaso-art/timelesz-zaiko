@@ -19,11 +19,6 @@ module.exports = {
         slate: { DEFAULT: '#5B6672', dark: '#4A545F' },
         // 文字の黒も、重くならないように少しやわらかくする。400は細い文字でも読めるように少し濃くする
         gray: { 400: '#78828E', 800: '#3A444F', 900: '#2B343D' },
-        // メンバーカラー。ヘッダーの線など飾りだけに使い、ボタンには使わない
-        member: {
-          red: '#E04050', purple: '#8B5CF6', green: '#22C55E', pink: '#EC4899',
-          lime: '#84CC16', aqua: '#06B6D4', white: '#FFFFFF',
-        },
         brand: {
           50: '#fffbeb',
           100: '#fef3c7',
