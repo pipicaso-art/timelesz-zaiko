@@ -8,6 +8,9 @@ interface ReservationRow {
   count: number;
 }
 
+// 1回に申告できる上限（Supabaseの reservations_count_check と同じ値にする）
+const MAX_COUNT = 999;
+
 const BUCKETS = [
   { label: '1000枚以上', min: 1000, max: Infinity },
   { label: '800〜999枚', min: 800, max: 999 },
@@ -294,8 +297,8 @@ export function ReservationCounter() {
 
   async function handleSubmit() {
     const n = parseInt(inputCount);
-    if (!n || n < 1 || n > 100000) {
-      setError('1〜100,000の数字を入力してください');
+    if (!n || n < 1 || n > MAX_COUNT) {
+      setError(`1〜${MAX_COUNT}の数字を入力してください`);
       return;
     }
     setError('');
@@ -307,6 +310,7 @@ export function ReservationCounter() {
         headers: { ...SUPABASE_HEADERS, Prefer: 'return=representation' },
         body: JSON.stringify({ count: n, session_id: sessionId }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const newId = Array.isArray(data) ? data[0]?.id : data?.id;
       if (newId) {
@@ -432,7 +436,7 @@ export function ReservationCounter() {
             <input
               type="number"
               min={1}
-              max={100000}
+              max={MAX_COUNT}
               value={inputCount}
               onChange={e => setInputCount(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSubmit()}
