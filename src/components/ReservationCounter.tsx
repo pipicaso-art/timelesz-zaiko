@@ -219,7 +219,8 @@ function FumaPixelChar({ scale = 2 }: { scale?: number }) {
   return <svg viewBox={`0 0 ${10 * scale} ${13 * scale}`} width={10 * scale} height={13 * scale}>{rects}</svg>;
 }
 
-export function ReservationCounter() {
+// sales（売上枚数）と notes（ご案内）は、予約枚数の分布と一緒に1つの折りたたみに入れる
+export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; notes?: React.ReactNode }) {
   const [total, setTotal] = useState<number>(0);
   const [top3, setTop3] = useState<number[]>([]);
   const [distribution, setDistribution] = useState<BucketResult[]>([]);
@@ -383,7 +384,7 @@ export function ReservationCounter() {
   const maxPct = Math.max(...distribution.map(b => b.pct), 1);
 
   return (
-    <div className="bg-choice/10 border border-choice/50 rounded-xl p-4 mb-4 relative">
+    <div className="bg-choice/10 border border-choice/50 rounded-xl p-4 relative">
       {/* お祝いアニメーション */}
       {showCelebration && <CelebrationOverlay />}
       {/* タイトル */}
@@ -492,17 +493,20 @@ export function ReservationCounter() {
 
       {error && <p className="text-xs text-red-500 mt-2 text-center">{error}</p>}
 
+      <details className="group mt-4 border-t border-choice/30 pt-1">
+      <summary className="flex items-center justify-center gap-1.5 py-2 text-xs font-bold text-gray-900 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+        <span className="inline-block transition-transform group-open:rotate-180" aria-hidden="true">▼</span>
+        売上枚数
+      </summary>
+      {sales}
       {/* 分布図 */}
       {distribution.some(b => b.count > 0) && (() => {
         const firstNonZero = distribution.findIndex(b => b.count > 0);
         const visibleDist = firstNonZero >= 0 ? distribution.slice(firstNonZero) : distribution;
         return (
-          <details className="group mt-4 border-t border-choice/30 pt-1">
-            <summary className="flex items-center justify-center gap-1.5 py-2 text-xs font-bold text-gray-900 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
-              <span className="inline-block transition-transform group-open:rotate-180" aria-hidden="true">▼</span>
-              予約枚数の分布
-            </summary>
-            <div className="space-y-1.5 mt-1">
+          <div className="mt-4 border-t border-choice/30 pt-3">
+            <p className="text-xs font-bold text-gray-900 mb-2">予約枚数の分布</p>
+            <div className="space-y-1.5">
               {visibleDist.map((b) => (
                 <div key={b.label} className="flex items-center gap-2">
                   <span className="text-xs text-gray-500 w-24 shrink-0 text-right">{b.label}</span>
@@ -518,9 +522,11 @@ export function ReservationCounter() {
                 </div>
               ))}
             </div>
-          </details>
+          </div>
         );
       })()}
+      {notes}
+      </details>
     </div>
   );
 }
