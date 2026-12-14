@@ -1,4 +1,4 @@
-import { SHARE_TAGS, SITE_URL, xPostUrl } from '@/lib/share';
+import { SHARE_TAGS, shareLink, xPostUrl } from '@/lib/share';
 import { Sidebar } from '@/components/Sidebar';
 import { PrefectureMap } from '@/components/PrefectureMap';
 import { SalesProgress } from '@/components/SalesProgress';
@@ -37,7 +37,7 @@ export default function HomePage() {
               className="inline-flex items-center gap-2 bg-choice hover:bg-choice-dark text-gray-900 text-sm font-bold px-4 py-2 rounded-full transition-colors">
               ✏️ まず練習！
             </a>
-            <a href={xPostUrl(`${SHARE_TAGS} ${SITE_URL}`)}
+            <a href={xPostUrl(`${SHARE_TAGS} ${shareLink()}`)}
               target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-slate hover:bg-slate-dark text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">

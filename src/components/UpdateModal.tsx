@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Store, Edition, BonusNote } from '@/types';
 import { EDITION_LABELS, BONUS_LABELS, MAX_STOCK_QUANTITY, stockText, toStockRange } from '@/types';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
-import { SHARE_TAGS, SITE_URL, formatAsOf, xPostUrl } from '@/lib/share';
+import { SHARE_TAGS, formatAsOf, shareLink, xPostUrl } from '@/lib/share';
 
 interface Props {
   store: Store;
@@ -23,7 +23,7 @@ function buildShareUrl(store: Store, edition: Edition, quantity: number, bonus: 
     ...(bonus ? [`3形態特典：${BONUS_LABELS[bonus]}`] : []),
     '',
     SHARE_TAGS,
-    `${SITE_URL}/stock/${store.prefecture_code}`,
+    shareLink(`/stock/${store.prefecture_code}`),
   ];
   return xPostUrl(lines.join('\n'));
 }
