@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Store, Edition, BonusNote } from '@/types';
 import { EDITION_LABELS, BONUS_LABELS, MAX_STOCK_QUANTITY, stockText, toStockRange } from '@/types';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
-import { SHARE_TAGS, SITE_URL, xPostUrl } from '@/lib/share';
+import { SHARE_TAGS, SITE_URL, formatAsOf, xPostUrl } from '@/lib/share';
 
 interface Props {
   store: Store;
@@ -18,6 +18,7 @@ const BONUSES = Object.keys(BONUS_LABELS) as BonusNote[];
 function buildShareUrl(store: Store, edition: Edition, quantity: number, bonus: BonusNote | null) {
   const lines = [
     `【在庫情報】${store.name}`,
+    formatAsOf(new Date()),
     `${EDITION_LABELS[edition]}：${stockText(toStockRange(quantity), quantity)}`,
     ...(bonus ? [`3形態特典：${BONUS_LABELS[bonus]}`] : []),
     '',
@@ -148,7 +149,10 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
           {quantity === null ? (
             <button type="button" disabled className={`${shareClass} bg-gray-200 text-gray-400`}>{shareLabel}</button>
           ) : (
-            <a href={buildShareUrl(store, edition, quantity, bonus)} target="_blank" rel="noopener noreferrer"
+            <a href={buildShareUrl(store, edition, quantity, bonus)}
+              // 画面を開いたままでも、押した時点の日時が入るように作り直す
+              onClick={(e) => { e.currentTarget.href = buildShareUrl(store, edition, quantity, bonus); }}
+              target="_blank" rel="noopener noreferrer"
               className={`${shareClass} bg-slate hover:bg-slate-dark text-white`}>
               {shareLabel}
             </a>
