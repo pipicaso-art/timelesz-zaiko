@@ -209,7 +209,7 @@ export function StoreList({ prefectureCode }: Props) {
   return (
     <>
       {sortType === 'distance' && userCoords && (
-        <div className="mb-3 flex items-center gap-2 text-xs text-gray-900 bg-choice/10 border border-choice/50 rounded-lg px-3 py-2">
+        <div className="mb-3 flex items-center gap-2 text-xs text-gray-900 bg-choice-pale border border-choice/50 rounded-lg px-3 py-2">
           <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -254,7 +254,7 @@ export function StoreList({ prefectureCode }: Props) {
           )}
         </div>
         <button onClick={handleLocate} disabled={locating}
-          className={`flex items-center gap-2 border rounded-lg px-4 py-2 text-sm transition-colors disabled:opacity-50 whitespace-nowrap ${sortType === 'distance' ? 'bg-choice/20 border-choice-dark text-gray-900' : 'bg-white border-gray-300 text-gray-700 hover:border-choice-dark'}`}>
+          className={`flex items-center gap-2 border rounded-lg px-4 py-2 text-sm transition-colors disabled:opacity-50 whitespace-nowrap ${sortType === 'distance' ? 'bg-choice border-choice-dark text-gray-900' : 'bg-white border-gray-300 text-gray-700 hover:border-choice-dark'}`}>
           <svg className="w-4 h-4 text-choice-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -262,7 +262,7 @@ export function StoreList({ prefectureCode }: Props) {
           {locating ? '取得中...' : '現在地から探す'}
         </button>
       </div>
-      {searchQuery && <p className="text-sm text-gray-500 mb-3">「{searchQuery}」の検索結果：{sorted.length}件</p>}
+      {searchQuery && <p className="theme-label text-sm text-gray-500 mb-3">「{searchQuery}」の検索結果：{sorted.length}件</p>}
       {loading ? (
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
@@ -270,7 +270,7 @@ export function StoreList({ prefectureCode }: Props) {
           ))}
         </div>
       ) : sorted.length === 0 ? (
-        <div className="text-gray-400 text-center py-12">
+        <div className="bg-white rounded-xl shadow-sm text-gray-500 text-center py-12">
           {searchQuery ? '該当する店舗が見つかりません' : 'この都道府県の店舗データがありません'}
         </div>
       ) : (

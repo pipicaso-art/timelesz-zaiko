@@ -13,7 +13,7 @@ export default function DemoPage() {
     <main className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
       <div className="flex-1 min-w-0 space-y-6">
         {/* パンくず */}
-        <nav className="text-sm text-gray-500">
+        <nav className="theme-label text-sm text-gray-500">
           <Link href="/" className="hover:text-gray-900 transition-colors">
             ホーム
           </Link>
@@ -22,7 +22,7 @@ export default function DemoPage() {
         </nav>
 
         {/* タイトル */}
-        <div>
+        <div className="theme-label">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xl">✏️</span>
             <h1 className="text-2xl font-black text-gray-900">練習用デモ店舗の在庫</h1>
@@ -33,7 +33,7 @@ export default function DemoPage() {
         </div>
 
         {/* 練習用バナー */}
-        <div className="bg-choice/10 border border-choice/50 rounded-xl p-4 text-sm text-gray-700">
+        <div className="bg-choice-pale border border-choice/50 rounded-xl p-4 text-sm text-gray-700">
           <strong>✏️ 練習モード</strong>
           <br />
           「更新」ボタンを押して、在庫情報の入力方法を確認できます。

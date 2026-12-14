@@ -40,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ja">
       <body className="min-h-screen bg-gray-50 text-gray-900 antialiased">
+        <div className="theme-bg" aria-hidden="true" />
         <header className="border-b border-gray-200 bg-white sticky top-0 z-40 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
             <a href="/" className="flex items-center gap-2">

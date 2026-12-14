@@ -14,6 +14,31 @@ body {
   font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
 }
 
+/* サイトの背景。CDの発売ごとに、ここの色と画像（public/theme/）を差し替える */
+.theme-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background: #F4F6F7 url('/theme/bg-zayu.svg') center top / 720px;
+}
+
+@media (min-width: 1024px) {
+  .theme-bg {
+    background-size: 1000px;
+  }
+}
+
+/* 背景の上に直接のる文字は、読みやすいように白い札にのせる */
+.theme-label {
+  background: #fff;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1rem;
+  width: fit-content;
+  max-width: 100%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
 /* スクロールバーのカスタマイズ */
 ::-webkit-scrollbar {
   width: 6px;

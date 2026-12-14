@@ -60,7 +60,7 @@ export default function OnlineStorePage() {
     <main className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
       <div className="flex-1 min-w-0 space-y-6">
         {/* パンくず */}
-        <nav className="text-sm text-gray-500">
+        <nav className="theme-label text-sm text-gray-500">
           <Link href="/" className="hover:text-gray-900 transition-colors">
             ホーム
           </Link>
@@ -68,7 +68,7 @@ export default function OnlineStorePage() {
           <span className="text-gray-700">オンライン予約はこちらから</span>
         </nav>
 
-        <div>
+        <div className="theme-label">
           <h1 className="text-2xl font-black text-gray-900">🛒 オンライン予約はこちらから</h1>
           <p className="text-gray-500 text-sm mt-1">
             timelesz「ザユウノメイ / 本当のことを言うと」（2027.02.03発売）
@@ -171,7 +171,7 @@ export default function OnlineStorePage() {
           </div>
         </div>
 
-        <p className="text-gray-400 text-xs text-center">
+        <p className="theme-label mx-auto text-gray-500 text-xs text-center">
           ※リンク先の在庫・予約状況は変動します。購入前に各サイトでご確認ください。
         </p>
         {/* A8.net 楽天アフィリエイト トラッキングピクセル */}
