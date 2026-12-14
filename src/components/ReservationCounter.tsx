@@ -383,29 +383,29 @@ export function ReservationCounter() {
   const maxPct = Math.max(...distribution.map(b => b.pct), 1);
 
   return (
-    <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4 mb-4 relative">
+    <div className="bg-choice/10 border border-choice/50 rounded-xl p-4 mb-4 relative">
       {/* お祝いアニメーション */}
       {showCelebration && <CelebrationOverlay />}
       {/* タイトル */}
-      <h3 className="text-base font-black text-purple-900 tracking-wide mb-3 text-center">
+      <h3 className="text-base font-black text-gray-900 tracking-wide mb-3 text-center">
         本当のことを言うとこんなに予約しました
       </h3>
 
       {/* 合計枚数 */}
       <div className="text-center mb-4">
-        <p className="text-xs text-purple-500 mb-1">ファン申告合計</p>
-        <p className="text-4xl font-black text-purple-700">
+        <p className="text-xs text-gray-600 mb-1">ファン申告合計</p>
+        <p className="text-4xl font-black text-choice-vivid">
           {total.toLocaleString('ja-JP')}
           <span className="text-lg font-bold ml-1">枚</span>
         </p>
-        <p className="text-xs text-purple-400 mt-1">※自己申告制・公式集計ではありません</p>
+        <p className="text-xs text-gray-500 mt-1">※自己申告制・公式集計ではありません</p>
       </div>
 
       {/* TOP3 */}
       {top3.length > 0 && (
         <div className="flex gap-2 justify-center mb-2">
           {top3.map((count, i) => (
-            <div key={i} className="flex flex-col items-center bg-white border border-purple-100 rounded-lg px-3 py-2 min-w-[72px]">
+            <div key={i} className="flex flex-col items-center bg-white border border-choice/30 rounded-lg px-3 py-2 min-w-[72px]">
               <span className="text-lg leading-none mb-1">{medals[i]}</span>
               <span className="text-base font-black text-gray-800">{count.toLocaleString()}</span>
               <span className="text-xs text-gray-400">枚</span>
@@ -422,11 +422,11 @@ export function ReservationCounter() {
 
       {/* 入力フォーム */}
       {submitted ? (
-        <div className="bg-white rounded-lg py-3 px-4 border border-purple-100 flex items-center gap-3">
+        <div className="bg-white rounded-lg py-3 px-4 border border-choice/30 flex items-center gap-3">
           <div className="shrink-0">
             <FumaPixelChar scale={3} />
           </div>
-          <p className="text-purple-800 font-bold text-sm leading-snug">
+          <p className="text-gray-900 font-bold text-sm leading-snug">
             {FUMA_QUOTES[quoteIndex]}
           </p>
         </div>
@@ -441,7 +441,7 @@ export function ReservationCounter() {
               onChange={e => setInputCount(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSubmit()}
               placeholder="予約枚数を入力"
-              className="w-full border border-purple-200 rounded-lg px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-purple-300"
+              className="w-full border border-choice/60 rounded-lg px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-choice-dark"
             />
           </div>
           <button
@@ -457,9 +457,9 @@ export function ReservationCounter() {
       {/* 削除セクション（常時表示） */}
       <div className="mt-2">
         {mySubmission ? (
-          <div className="flex items-center gap-2 bg-white border border-purple-100 rounded-lg px-3 py-2">
+          <div className="flex items-center gap-2 bg-white border border-choice/30 rounded-lg px-3 py-2">
             <span className="text-xs text-gray-400 flex-1">
-              申告済み：<span className="font-bold text-purple-600">{mySubmission.count.toLocaleString()}枚</span>
+              申告済み：<span className="font-bold text-gray-900">{mySubmission.count.toLocaleString()}枚</span>
             </span>
             <button
               onClick={handleDelete}
@@ -477,7 +477,7 @@ export function ReservationCounter() {
               value={deleteCount}
               onChange={e => setDeleteCount(e.target.value)}
               placeholder="申告を削除（枚数入力）"
-              className="flex-1 border border-purple-100 rounded-lg px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-purple-200 text-gray-500"
+              className="flex-1 border border-choice/30 rounded-lg px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-choice-dark text-gray-500"
             />
             <button
               onClick={handleDelete}
@@ -497,25 +497,28 @@ export function ReservationCounter() {
         const firstNonZero = distribution.findIndex(b => b.count > 0);
         const visibleDist = firstNonZero >= 0 ? distribution.slice(firstNonZero) : distribution;
         return (
-          <div className="mt-4 border-t border-purple-100 pt-3">
-            <p className="text-xs font-bold text-purple-700 mb-2">予約枚数の分布</p>
-            <div className="space-y-1.5">
+          <details className="group mt-4 border-t border-choice/30 pt-1">
+            <summary className="flex items-center justify-center gap-1.5 py-2 text-xs font-bold text-gray-900 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+              <span className="inline-block transition-transform group-open:rotate-180" aria-hidden="true">▼</span>
+              予約枚数の分布
+            </summary>
+            <div className="space-y-1.5 mt-1">
               {visibleDist.map((b) => (
                 <div key={b.label} className="flex items-center gap-2">
                   <span className="text-xs text-gray-500 w-24 shrink-0 text-right">{b.label}</span>
-                  <div className="flex-1 h-2.5 bg-purple-100 rounded-full overflow-hidden">
+                  <div className="flex-1 h-2.5 bg-choice/20 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-purple-400 rounded-full transition-all"
+                      className="h-full bg-choice rounded-full transition-all"
                       style={{ width: b.count === 0 ? '0%' : `${Math.max((b.pct / maxPct) * 100, 4)}%` }}
                     />
                   </div>
-                  <span className="text-xs font-bold text-purple-700 w-12 text-right">
+                  <span className="text-xs font-bold text-gray-900 w-12 text-right">
                     {b.count === 0 ? '0.0%' : b.pct < 0.1 ? '<0.1%' : `${b.pct.toFixed(1)}%`}
                   </span>
                 </div>
               ))}
             </div>
-          </div>
+          </details>
         );
       })()}
     </div>

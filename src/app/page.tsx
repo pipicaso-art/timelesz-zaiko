@@ -24,7 +24,7 @@ export default function HomePage() {
           <a
             href="https://timelesz.lnk.to/honkoto_1125"
             target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-700 text-sm font-bold px-4 py-2 rounded-full transition-colors mb-4">
+            className="inline-flex items-center gap-2 bg-choice/10 border border-choice hover:bg-choice/20 text-gray-900 text-sm font-bold px-4 py-2 rounded-full transition-colors mb-4">
             🎵 「本当のことを言うと」先行配信中
           </a>
           <SalesProgress />

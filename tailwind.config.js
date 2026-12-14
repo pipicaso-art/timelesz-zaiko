@@ -11,7 +11,8 @@ module.exports = {
       colors: {
         // ボタンの色のルール（色を変えるときはここだけ直す）
         // choice: 選ぶ・開くボタン。明るい色なので文字は濃い色（text-gray-900）にする
-        choice: { DEFAULT: '#40E0D0', dark: '#2BCBBB' },
+        // choice-vivid: 白や薄い背景の上の大きな数字に使う、濃く鮮やかなターコイズ
+        choice: { DEFAULT: '#40E0D0', dark: '#2BCBBB', vivid: '#00BBA9' },
         // action: 送信して確定するボタン（更新する・コメント投稿）。文字は白
         action: { DEFAULT: '#E04050', dark: '#C52F3F' },
         // slate: 黒の代わりのグレー（Xの共有・在庫なし・閉店の印）。文字は白
