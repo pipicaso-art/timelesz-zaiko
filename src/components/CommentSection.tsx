@@ -94,7 +94,7 @@ export function CommentSection({ storeId, onCommentSubmitted }: Props) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="コメントを追加... (Ctrl+Enterで送信)"
+          placeholder="コメントを追加"
           rows={2}
           maxLength={200}
           className="flex-1 text-xs bg-white border border-gray-200 rounded-xl px-3 py-2 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-choice-dark focus:ring-1 focus:ring-choice-dark resize-none"
