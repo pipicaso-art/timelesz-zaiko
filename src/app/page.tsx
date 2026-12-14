@@ -12,7 +12,7 @@ export default function HomePage() {
     <WelcomeCelebration />
     <main className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
       <div className="flex-1 min-w-0 space-y-6">
-        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+        <div className="card p-6">
           <h1 className="text-3xl sm:text-4xl font-black text-gray-900 mb-1">ザユウノメイ /</h1>
           <p className="text-3xl sm:text-4xl font-black text-gray-900 mb-2">本当のことを言うと</p>
           <div className="flex justify-between items-baseline mb-3">
@@ -22,8 +22,9 @@ export default function HomePage() {
           <a
             href="https://timelesz.lnk.to/honkoto_1125"
             target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-choice/10 border border-choice hover:bg-choice/20 text-gray-900 text-sm font-bold px-4 py-2 rounded-full transition-colors mb-4">
-            🎵 「本当のことを言うと」先行配信中
+            className="text-link justify-between mb-3">
+            <span>🎵 「本当のことを言うと」先行配信中</span>
+            <span aria-hidden="true">→</span>
           </a>
           <SalesProgress>
             <p className="text-xs text-gray-400 mt-4 text-center">※3形態同時予約購入特典あり（詳細後日解禁）</p>
@@ -31,7 +32,7 @@ export default function HomePage() {
           </SalesProgress>
         </div>
 
-        <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center">
+        <div className="card p-4 text-center">
           <p className="text-gray-600 text-sm mb-3">在庫情報はXでも共有してください！</p>
           <div className="flex gap-2 justify-center flex-wrap">
             <a href="/stock/demo"
@@ -58,7 +59,7 @@ export default function HomePage() {
         </div>
 
         {/* 店舗を探す・予約するところは、1枚の白いカードにまとめる */}
-        <section className="bg-white border border-gray-200 rounded-2xl shadow-sm">
+        <section className="card">
           <h2 className="heading px-4 pt-5 pb-2">🔍 店舗在庫を都道府県から探す</h2>
           <div className="px-1.5 sm:px-4">
             <PrefectureMap />

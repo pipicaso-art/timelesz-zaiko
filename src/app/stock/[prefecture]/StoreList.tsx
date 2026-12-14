@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import type { Store, Edition, StockRange, BonusNote } from '@/types';
@@ -20,6 +20,7 @@ interface StockEntry {
 
 interface Props {
   prefectureCode: string;
+  header: ReactNode; // 見出しと案内。検索・並べ替えと同じカードに入れる
 }
 
 const EDITIONS: Edition[] = ['first_a', 'first_b', 'normal'];
@@ -51,7 +52,7 @@ function getLatestUpdate(storeStock: Record<string, StockEntry>): string | null 
   return entries.map((e) => e.created_at).sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] ?? null;
 }
 
-export function StoreList({ prefectureCode }: Props) {
+export function StoreList({ prefectureCode, header }: Props) {
   const [stores, setStores] = useState<Store[]>([]);
   const [stock, setStock] = useState<Record<string, Record<Edition, StockEntry>>>({});
   const [bonus, setBonus] = useState<Record<string, BonusNote>>({});
@@ -207,40 +208,34 @@ export function StoreList({ prefectureCode }: Props) {
 
   return (
     <>
-      {sortType === 'distance' && userCoords && (
-        <div className="mb-3 flex items-center gap-2 text-xs text-gray-900 bg-choice-pale border border-choice/50 rounded-lg px-3 py-2">
-          <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          現在地から近い順で表示中
-        </div>
-      )}
-      <div className="flex flex-col sm:flex-row gap-2 mb-4">
-        <div className="relative flex-1">
+      <section className="card px-4 pt-2 pb-4 mb-4">
+      {header}
+      <div className="grid grid-cols-2 sm:flex gap-2 mt-4">
+        <div className="relative col-span-2 sm:flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="店舗名で検索..."
-            className="w-full bg-white border border-gray-300 rounded-lg pl-9 pr-4 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-choice-dark focus:ring-1 focus:ring-choice-dark" />
+            className="field w-full pl-9 pr-11 text-sm" />
           {searchQuery && (
-            <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700">×</button>
+            <button onClick={() => setSearchQuery('')} aria-label="検索を消す" className="absolute right-0 top-0 h-11 w-11 text-gray-400 hover:text-gray-700">×</button>
           )}
         </div>
         <div className="relative">
           <button onClick={() => setSortOpen((v) => !v)}
-            className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm text-gray-700 hover:border-choice-dark transition-colors min-w-[170px] justify-between">
+            aria-expanded={sortOpen}
+            className="btn btn-plain w-full sm:min-w-[190px] px-3 whitespace-nowrap !justify-between">
             <span>{SORT_LABELS[sortType]}</span>
             <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>
           {sortOpen && (
-            <div className="absolute top-full mt-1 right-0 bg-white border border-gray-200 rounded-xl shadow-lg z-10 min-w-[190px] overflow-hidden">
+            <div className="absolute top-full mt-1 left-0 bg-white border border-gray-200 rounded-xl shadow-lg z-10 min-w-[190px] overflow-hidden">
               {(['stock', 'name', 'recent', 'distance'] as SortType[]).map((type) => (
                 <button key={type} onClick={() => { setSortType(type); setSortOpen(false); }}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors flex items-center gap-2 ${sortType === type ? 'text-gray-900 bg-choice/20' : 'text-gray-700 hover:bg-gray-50'}`}>
+                  className={`w-full min-h-[44px] text-left px-4 text-sm transition-colors flex items-center gap-2 ${sortType === type ? 'text-gray-900 bg-choice/20' : 'text-gray-700 hover:bg-gray-50'}`}>
                   {sortType === type ? (
                     <svg className="w-4 h-4 shrink-0 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -253,27 +248,37 @@ export function StoreList({ prefectureCode }: Props) {
           )}
         </div>
         <button onClick={handleLocate} disabled={locating}
-          className={`flex items-center gap-2 border rounded-lg px-4 py-2 text-sm transition-colors disabled:opacity-50 whitespace-nowrap ${sortType === 'distance' ? 'bg-choice border-choice-dark text-gray-900' : 'bg-white border-gray-300 text-gray-700 hover:border-choice-dark'}`}>
-          <svg className="w-4 h-4 text-choice-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          className="btn btn-choice px-3 whitespace-nowrap disabled:opacity-60">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
           {locating ? '取得中...' : '現在地から探す'}
         </button>
       </div>
-      {searchQuery && <p className="theme-label text-sm text-gray-500 mb-3">「{searchQuery}」の検索結果：{sorted.length}件</p>}
+      {sortType === 'distance' && userCoords && (
+        <div className="mt-3 flex items-center gap-2 text-xs text-gray-900">
+          <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          現在地から近い順で表示中
+        </div>
+      )}
+      {searchQuery && <p className="text-sm text-gray-500 mt-3">「{searchQuery}」の検索結果：{sorted.length}件</p>}
+      </section>
       {loading ? (
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-white border border-gray-200 rounded-xl p-4 animate-pulse h-24" />
+            <div key={i} className="card p-4 animate-pulse h-24" />
           ))}
         </div>
       ) : sorted.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm text-gray-500 text-center py-12">
+        <div className="card text-gray-500 text-center py-12">
           {searchQuery ? '該当する店舗が見つかりません' : 'この都道府県の店舗データがありません'}
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-4">
           {sorted.map((store) => {
             const storeStock = stock[store.id] || {};
             const isFavorite = favorites.has(store.id);
@@ -282,7 +287,7 @@ export function StoreList({ prefectureCode }: Props) {
             const closure = getClosureLabel(store.id);
             return (
               <div key={store.id}
-                className={`bg-white border rounded-xl p-4 transition-colors shadow-sm ${isFavorite ? 'border-choice' : 'border-gray-200'}`}>
+                className={`card p-4 ${isFavorite ? '!border-choice' : ''}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -317,7 +322,7 @@ export function StoreList({ prefectureCode }: Props) {
                     {closure && <p className="text-xs font-medium text-gray-700 mt-0.5">{closure.detail}</p>}
                     <a href={`https://maps.google.com/?q=${encodeURIComponent(store.address || (store.name + ' ' + store.prefecture))}`}
                       target="_blank" rel="noopener noreferrer"
-                      className="text-xs text-slate underline hover:text-gray-900 mt-0.5 inline-block">
+                      className="text-xs text-slate underline hover:text-gray-900 py-1.5 inline-block">
                       🗺 {store.address || '地図で確認'}
                     </a>
                     {latestTime && (
@@ -326,14 +331,15 @@ export function StoreList({ prefectureCode }: Props) {
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center shrink-0">
                     <button onClick={() => toggleFavorite(store.id)}
-                      className={`text-lg transition-colors ${isFavorite ? 'text-action' : 'text-gray-300 hover:text-action'}`}
+                      className={`h-11 w-11 text-xl transition-colors ${isFavorite ? 'text-action' : 'text-gray-300 hover:text-action'}`}
+                      aria-pressed={isFavorite}
                       title={isFavorite ? 'お気に入り解除' : 'お気に入りに追加'}>
                       {isFavorite ? '★' : '☆'}
                     </button>
                     <button onClick={() => setSelectedStore(store)}
-                      className="bg-choice hover:bg-choice-dark text-gray-900 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
+                      className="btn btn-choice">
                       更新
                     </button>
                   </div>

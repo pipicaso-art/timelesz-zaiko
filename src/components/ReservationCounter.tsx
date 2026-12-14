@@ -441,14 +441,14 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
               value={inputCount}
               onChange={e => setInputCount(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-              placeholder="予約枚数を入力"
-              className="w-full border border-choice/60 rounded-lg px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-choice-dark"
+              placeholder="予約枚数"
+              className="field w-full px-3 text-sm text-center font-bold"
             />
           </div>
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="bg-action hover:bg-action-dark disabled:opacity-40 text-white text-sm font-black px-4 py-2 rounded-lg transition-colors whitespace-nowrap"
+            className="btn btn-action w-[88px] !px-2 disabled:opacity-40 whitespace-nowrap"
           >
             {loading ? '送信中…' : '予約した！'}
           </button>
@@ -458,32 +458,32 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       {/* 削除セクション（常時表示） */}
       <div className="mt-2">
         {mySubmission ? (
-          <div className="flex items-center gap-2 bg-white border border-choice/30 rounded-lg px-3 py-2">
+          <div className="flex items-center gap-2 bg-white border border-choice/30 rounded-xl pl-3 pr-2 py-2">
             <span className="text-xs text-gray-400 flex-1">
               申告済み：<span className="font-bold text-gray-900">{mySubmission.count.toLocaleString()}枚</span>
             </span>
             <button
               onClick={handleDelete}
               disabled={deleteLoading}
-              className="text-xs text-red-400 hover:text-red-600 border border-red-200 hover:border-red-400 px-2 py-1 rounded-lg transition-colors whitespace-nowrap"
+              className="btn btn-plain w-[88px] !px-2 whitespace-nowrap"
             >
               {deleteLoading ? '削除中…' : '削除する'}
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <input
               type="number"
               min={1}
               value={deleteCount}
               onChange={e => setDeleteCount(e.target.value)}
-              placeholder="申告を削除（枚数入力）"
-              className="flex-1 border border-choice/30 rounded-lg px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-choice-dark text-gray-500"
+              placeholder="削除する枚数"
+              className="field flex-1 min-w-0 px-2 text-xs text-center"
             />
             <button
               onClick={handleDelete}
               disabled={deleteLoading}
-              className="text-xs text-red-400 hover:text-red-600 border border-red-200 hover:border-red-400 px-2 py-1 rounded-lg transition-colors whitespace-nowrap"
+              className="btn btn-plain w-[88px] !px-2 whitespace-nowrap"
             >
               {deleteLoading ? '削除中…' : '削除する'}
             </button>

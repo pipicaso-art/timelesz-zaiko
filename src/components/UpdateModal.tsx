@@ -29,7 +29,7 @@ function buildShareUrl(store: Store, edition: Edition, quantity: number, bonus: 
 }
 
 const choiceClass = (selected: boolean) =>
-  `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${selected ? 'bg-choice text-gray-900' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`;
+  `btn ${selected ? 'btn-choice border border-choice' : 'btn-plain'}`;
 
 export function UpdateModal({ store, onClose, onSuccess }: Props) {
   const [edition, setEdition] = useState<Edition>('first_a');
@@ -84,7 +84,7 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
     }
   }
 
-  const shareClass = 'flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-bold transition-colors';
+  const shareClass = 'btn w-full';
   const shareLabel = (
     <>
       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -99,8 +99,8 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="bg-white border border-gray-200 rounded-xl w-full max-w-md max-h-full overflow-y-auto p-6 shadow-xl">
-        <h2 className="text-lg font-bold text-gray-900 mb-1">在庫を更新</h2>
+      <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-md max-h-full overflow-y-auto p-6 shadow-xl">
+        <h2 className="heading mb-1">✏️ 在庫を更新</h2>
         <p className="text-gray-500 text-sm mb-4">{store.name}</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -121,7 +121,7 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
               <input id="stock-quantity" type="text" inputMode="numeric" autoComplete="off"
                 value={quantityText} onChange={(e) => handleQuantityChange(e.target.value)}
                 placeholder="例：30"
-                className="w-32 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-900 text-base font-bold text-right placeholder-gray-400 placeholder:font-normal focus:outline-none focus:border-choice-dark focus:ring-1 focus:ring-choice-dark" />
+                className="field w-32 px-3 text-base font-bold text-right placeholder:font-normal" />
               <span className="text-sm text-gray-700">枚</span>
             </div>
             <p className="text-xs text-gray-500 mt-1.5">だいたいの数でOK。在庫なしは0を入力</p>
@@ -141,7 +141,7 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
           {error && <p className="text-red-500 text-sm">{error}</p>}
           <div className="pt-1">
             <button type="submit" disabled={submitting || updated}
-              className={`w-full py-3 rounded-lg text-lg font-bold transition-colors ${updated ? 'bg-choice/20 text-gray-900' : 'bg-action text-white hover:bg-action-dark disabled:opacity-50'}`}>
+              className={`btn w-full !text-lg py-2.5 ${updated ? 'bg-choice/20 text-gray-900' : 'btn-action disabled:opacity-50'}`}>
               {submitting ? '送信中...' : updated ? '✓ 更新しました' : '更新する'}
             </button>
             <p className="text-xs text-gray-600 mt-2 text-center"><span className="inline-block">※更新するボタンをおしてから、</span><span className="inline-block">Xに共有してください</span></p>
@@ -153,12 +153,12 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
               // 画面を開いたままでも、押した時点の日時が入るように作り直す
               onClick={(e) => { e.currentTarget.href = buildShareUrl(store, edition, quantity, bonus); }}
               target="_blank" rel="noopener noreferrer"
-              className={`${shareClass} bg-slate hover:bg-slate-dark text-white`}>
+              className={`${shareClass} btn-slate`}>
               {shareLabel}
             </a>
           )}
           <button type="button" onClick={onClose}
-            className="w-full py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium hover:bg-gray-200 transition-colors">
+            className="btn btn-plain w-full">
             {updated ? '閉じる' : 'キャンセル'}
           </button>
         </form>

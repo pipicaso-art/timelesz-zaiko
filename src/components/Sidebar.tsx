@@ -11,7 +11,7 @@ export function Sidebar() {
         <SalesProgress />
 
         {/* 最近の更新 */}
-        <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div className="card p-4">
           <h2 className="text-sm font-bold text-gray-900 mb-3 uppercase tracking-wider">
             最近の更新
           </h2>
@@ -19,7 +19,7 @@ export function Sidebar() {
         </div>
 
         {/* ナビゲーション */}
-        <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div className="card p-4">
           <h2 className="text-sm font-bold text-gray-900 mb-3 uppercase tracking-wider">
             メニュー
           </h2>
@@ -28,7 +28,7 @@ export function Sidebar() {
               🏠 ホーム
             </Link>
             <Link href="/onlinestore" className="block text-sm text-gray-600 hover:text-gray-900 transition-colors py-1">
-              🛒 オンラインで購入はこちらから
+              🛒 オンライン予約はこちらから
             </Link>
             <Link href="/stock/demo" className="block text-sm text-gray-600 hover:text-gray-900 transition-colors py-1">
               ✏️ 練習用
@@ -37,7 +37,7 @@ export function Sidebar() {
         </div>
 
         {/* 都道府県リスト */}
-        <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div className="card p-4">
           <h2 className="text-sm font-bold text-gray-900 mb-3 uppercase tracking-wider">
             都道府県から探す
           </h2>

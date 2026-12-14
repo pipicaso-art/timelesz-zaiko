@@ -29,21 +29,15 @@ body {
   }
 }
 
-/* 背景の上に直接のる文字は、読みやすいように白い札にのせる */
-.theme-label {
-  background: #fff;
-  border-radius: 0.75rem;
-  padding: 0.625rem 1rem;
-  width: fit-content;
-  max-width: 100%;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
-}
-
 /* 見出し・ボタン・リンクのルール
+   カード: 1つの目的につき白いカード1枚。背景の柄の上に文字を直接置かない
    見出し: 絵文字＋濃い文字。白いカードの中の一番上に置く。押せないので色も矢印も付けない
-   ボタン: 色で塗った角丸。その場で何かが動くもの（探す・選ぶ＝ターコイズ、確定＝赤、Xの共有＝グレー）
-   リンク: 塗らない赤い文字＋「→」。別のページへ移るもの */
+   ボタン: 色で塗った角丸。その場で何かが動くもの（探す・選ぶ＝ターコイズ、確定＝赤、Xの共有＝グレー、並べ替え・取り消しなど脇役＝白）
+   リンク: 塗らない赤い文字＋「→」。別のページへ移るもの。地図など補足のリンクだけは、グレーの下線にして目立たせない */
 @layer components {
+  .card {
+    @apply bg-white border border-gray-200 rounded-2xl shadow-sm;
+  }
   .heading {
     @apply text-xl font-bold text-gray-900;
   }
@@ -55,6 +49,15 @@ body {
   }
   .btn-slate {
     @apply bg-slate hover:bg-slate-dark text-white;
+  }
+  .btn-action {
+    @apply bg-action hover:bg-action-dark text-white;
+  }
+  .btn-plain {
+    @apply bg-white border border-gray-300 hover:border-choice-dark text-gray-700;
+  }
+  .field {
+    @apply min-h-[44px] bg-white border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-choice-dark focus:ring-1 focus:ring-choice-dark;
   }
   .text-link {
     @apply flex items-center gap-2 min-h-[44px] font-bold text-action hover:text-action-dark transition-colors;
