@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import type { Store, Edition, StockRange } from '@/types';
-import { EDITION_LABELS, STOCK_RANGE_LABELS, STOCK_RANGE_COLORS, OLD_STOCK_COLOR, isOldStock } from '@/types';
+import { EDITION_LABELS, STOCK_RANGE_LABELS, STOCK_RANGE_COLORS, STOCK_RESET_AT } from '@/types';
 import { getClosureLabel, HIDDEN_STORE_IDS } from '@/data/closedStores';
 import { UpdateModal } from '@/components/UpdateModal';
 import { CommentSection } from '@/components/CommentSection';
@@ -56,10 +56,6 @@ function getLatestUpdate(storeStock: Record<string, StockEntry>): string | null 
 }
 
 export function StoreList({ prefectureCode }: Props) {
-  // 練習ページは前作扱いにせず、色つきのまま表示する
-  const isOld = (entry: StockEntry) => prefectureCode !== 'demo' && isOldStock(entry.created_at);
-  const currentStock = (storeStock: Record<string, StockEntry>) =>
-    Object.fromEntries(Object.entries(storeStock).filter(([, entry]) => !isOld(entry)));
   const [stores, setStores] = useState<Store[]>([]);
   const [stock, setStock] = useState<Record<string, Record<Edition, StockEntry>>>({});
   const [loading, setLoading] = useState(true);
@@ -89,10 +85,11 @@ export function StoreList({ prefectureCode }: Props) {
       }
       setStores(storesData.filter((s) => !HIDDEN_STORE_IDS.has(s.id)));
 
-      // 在庫データを取得
+      // 在庫データを取得（練習ページ以外は、リセット日時より前の報告を除く）
       const storeIds = storesData.map((s) => s.id).join(',');
+      const since = prefectureCode === 'demo' ? '' : `&created_at=gte.${STOCK_RESET_AT}`;
       const stockRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/latest_stock?store_id=in.(${storeIds})&select=*`,
+        `${SUPABASE_URL}/rest/v1/latest_stock?store_id=in.(${storeIds})&select=*${since}`,
         { headers: SUPABASE_HEADERS }
       );
       const stockData = await stockRes.json();
@@ -185,7 +182,7 @@ export function StoreList({ prefectureCode }: Props) {
       if (!bTime) return -1;
       return new Date(bTime).getTime() - new Date(aTime).getTime();
     }
-    return (STOCK_ORDER[getBestStock(currentStock(stock[a.id] || {}))] ?? 5) - (STOCK_ORDER[getBestStock(currentStock(stock[b.id] || {}))] ?? 5);
+    return (STOCK_ORDER[getBestStock(stock[a.id] || {})] ?? 5) - (STOCK_ORDER[getBestStock(stock[b.id] || {})] ?? 5);
   });
 
   return (
@@ -244,9 +241,6 @@ export function StoreList({ prefectureCode }: Props) {
           {locating ? '取得中...' : '現在地から探す'}
         </button>
       </div>
-      {Object.values(stock).some((s) => Object.values(s).some(isOld)) && (
-        <p className="text-xs text-gray-500 mb-3">※グレーの在庫は、前作「消えない花火」のときの情報です</p>
-      )}
       {searchQuery && <p className="text-sm text-gray-500 mb-3">「{searchQuery}」の検索結果：{sorted.length}件</p>}
       {loading ? (
         <div className="space-y-3">
@@ -327,9 +321,7 @@ export function StoreList({ prefectureCode }: Props) {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {EDITIONS.map((ed) => {
                     const entry = (storeStock as Record<string, StockEntry>)[ed];
-                    const colorClass = entry && isOld(entry)
-                      ? OLD_STOCK_COLOR
-                      : entry
+                    const colorClass = entry
                       ? STOCK_RANGE_COLORS[entry.quantity_range as StockRange] ?? 'bg-gray-100 text-gray-500'
                       : 'bg-gray-100 text-gray-400';
                     return (

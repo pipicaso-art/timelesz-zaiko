@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { ja } from 'date-fns/locale';
-import { EDITION_LABELS, STOCK_RANGE_LABELS, STOCK_RANGE_COLORS, OLD_STOCK_COLOR, isOldStock } from '@/types';
+import { EDITION_LABELS, STOCK_RANGE_LABELS, STOCK_RANGE_COLORS, STOCK_RESET_AT } from '@/types';
 import type { Edition, StockRange } from '@/types';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
 
@@ -28,7 +28,7 @@ export function RecentUpdates() {
 
   useEffect(() => {
     fetch(
-      `${SUPABASE_URL}/rest/v1/stock_updates?select=id,edition,quantity_range,note,created_at,stores(id,name,prefecture,prefecture_code)&order=created_at.desc&limit=10`,
+      `${SUPABASE_URL}/rest/v1/stock_updates?select=id,edition,quantity_range,note,created_at,stores(id,name,prefecture,prefecture_code)&created_at=gte.${STOCK_RESET_AT}&order=created_at.desc&limit=10`,
       { headers: SUPABASE_HEADERS }
     )
       .then((r) => r.json())
@@ -63,7 +63,7 @@ export function RecentUpdates() {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-gray-800 font-medium">{store.name}</span>
                 <span
-                  className={`inline-block rounded px-1.5 py-0.5 text-xs font-bold ${isOldStock(update.created_at) ? OLD_STOCK_COLOR : STOCK_RANGE_COLORS[range] ?? 'bg-gray-100 text-gray-600'}`}
+                  className={`inline-block rounded px-1.5 py-0.5 text-xs font-bold ${STOCK_RANGE_COLORS[range] ?? 'bg-gray-100 text-gray-600'}`}
                 >
                   {STOCK_RANGE_LABELS[range] ?? update.quantity_range}
                 </span>
