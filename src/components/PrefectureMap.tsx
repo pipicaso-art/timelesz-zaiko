@@ -112,7 +112,7 @@ export function PrefectureMap() {
             </button>
           </div>
         ) : (
-          <p className="absolute left-1.5 top-0 text-lg sm:text-2xl font-bold text-gray-900">
+          <p className="absolute left-1.5 top-0 px-1 text-lg font-bold text-gray-900">
             エリア選択してください
           </p>
         )}

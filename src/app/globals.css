@@ -39,6 +39,28 @@ body {
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
 }
 
+/* 見出し・ボタン・リンクのルール
+   見出し: 絵文字＋濃い文字。白いカードの中の一番上に置く。押せないので色も矢印も付けない
+   ボタン: 色で塗った角丸。その場で何かが動くもの（探す・選ぶ＝ターコイズ、確定＝赤、Xの共有＝グレー）
+   リンク: 塗らない赤い文字＋「→」。別のページへ移るもの */
+@layer components {
+  .heading {
+    @apply text-xl font-bold text-gray-900;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl text-sm font-bold transition-colors;
+  }
+  .btn-choice {
+    @apply bg-choice hover:bg-choice-dark text-gray-900;
+  }
+  .btn-slate {
+    @apply bg-slate hover:bg-slate-dark text-white;
+  }
+  .text-link {
+    @apply flex items-center gap-2 min-h-[44px] font-bold text-action hover:text-action-dark transition-colors;
+  }
+}
+
 /* スクロールバーのカスタマイズ */
 ::-webkit-scrollbar {
   width: 6px;

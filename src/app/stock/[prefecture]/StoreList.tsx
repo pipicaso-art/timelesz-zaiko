@@ -9,6 +9,7 @@ import { getClosureLabel, HIDDEN_STORE_IDS } from '@/data/closedStores';
 import { UpdateModal } from '@/components/UpdateModal';
 import { CommentSection } from '@/components/CommentSection';
 import { Fireworks } from '@/components/Fireworks';
+import { calcDistance, takeCoords } from '@/lib/geo';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
 
 interface StockEntry {
@@ -28,16 +29,6 @@ const STOCK_ORDER: Record<string, number> = {
 };
 
 type SortType = 'stock' | 'name' | 'recent' | 'distance';
-
-function calcDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
 
 function getBestStock(storeStock: Record<string, StockEntry>): StockRange {
   const entries = Object.values(storeStock);
@@ -143,6 +134,14 @@ export function StoreList({ prefectureCode }: Props) {
       if (saved) setFavorites(new Set(JSON.parse(saved)));
     } catch {}
   }, [loadData]);
+
+  // トップページの「現在地から探す」から来たときは、近い順で始める
+  useEffect(() => {
+    const coords = takeCoords(prefectureCode);
+    if (!coords) return;
+    setUserCoords(coords);
+    setSortType('distance');
+  }, [prefectureCode]);
 
   useEffect(() => {
     if (!userCoords || stores.length === 0) return;

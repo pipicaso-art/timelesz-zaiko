@@ -1,6 +1,7 @@
 import { SHARE_TAGS, shareLink, xPostUrl } from '@/lib/share';
 import { Sidebar } from '@/components/Sidebar';
 import { PrefectureMap } from '@/components/PrefectureMap';
+import { LocateButton } from '@/components/LocateButton';
 import { SalesProgress } from '@/components/SalesProgress';
 import { ReleaseCountdown } from '@/components/ReleaseCountdown';
 import { WelcomeCelebration } from '@/components/WelcomeCelebration';
@@ -34,12 +35,12 @@ export default function HomePage() {
           <p className="text-gray-600 text-sm mb-3">在庫情報はXでも共有してください！</p>
           <div className="flex gap-2 justify-center flex-wrap">
             <a href="/stock/demo"
-              className="inline-flex items-center gap-2 bg-choice hover:bg-choice-dark text-gray-900 text-sm font-bold px-4 py-2 rounded-full transition-colors">
+              className="btn btn-choice">
               ✏️ まず練習！
             </a>
             <a href={xPostUrl(`${SHARE_TAGS} ${shareLink()}`)}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-slate hover:bg-slate-dark text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
+              className="btn btn-slate">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
@@ -47,7 +48,7 @@ export default function HomePage() {
             </a>
             <a href={xPostUrl(SHARE_TAGS)}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-slate hover:bg-slate-dark text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
+              className="btn btn-slate">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
@@ -56,20 +57,20 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div>
-          <h2 className="theme-label text-xl font-bold text-gray-900 mb-3">🔍 店舗在庫を都道府県から探す</h2>
-          <div className="bg-white border border-gray-200 rounded-xl px-1.5 py-3 sm:p-4 shadow-sm">
+        {/* 店舗を探す・予約するところは、1枚の白いカードにまとめる */}
+        <section className="bg-white border border-gray-200 rounded-2xl shadow-sm">
+          <h2 className="heading px-4 pt-5 pb-2">🔍 店舗在庫を都道府県から探す</h2>
+          <div className="px-1.5 sm:px-4">
             <PrefectureMap />
           </div>
-        </div>
-
-        <div>
-          <h2 className="theme-label text-xl font-bold mb-2">
-            <a href="/onlinestore" className="text-action hover:text-action-dark transition-colors">
-              🛒 オンライン予約はこちらから →
-            </a>
-          </h2>
-        </div>
+          <div className="max-w-2xl mx-auto px-4 pt-4 pb-5">
+            <LocateButton />
+          </div>
+          <a href="/onlinestore" className="text-link justify-between border-t border-gray-200 px-4 py-4">
+            <span>🛒 オンライン予約はこちらから</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </section>
       </div>
       <Sidebar />
     </main>
