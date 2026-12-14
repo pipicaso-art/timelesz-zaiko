@@ -84,6 +84,13 @@
   <button class="btn-blue" onclick="loadLargeEntries()" style="padding:6px 12px;">🔄 更新</button>
 </div>
 
+<!-- 削除と入れ直し -->
+<h2>🗑️ 削除された申告（入れ直しの確認）</h2>
+<div class="add-form" style="align-items:flex-start; gap:16px; flex-direction:column;">
+  <div id="deletionCheck" style="font-size:13px; color:#666;">読み込み中...</div>
+  <button class="btn-blue" onclick="loadDeletionCheck()" style="padding:6px 12px;">🔄 更新</button>
+</div>
+
 <!-- 予約アクション数 -->
 <h2>📋 予約アクション数（ボタン押下）</h2>
 <div class="add-form" style="align-items:flex-start; gap:16px; flex-direction:column;">
@@ -669,6 +676,53 @@ loadVisitStats();
 loadActionStats();
 loadLargeEntries();
 loadDistribution();
+loadDeletionCheck();
+
+async function loadDeletionCheck() {
+  const el = document.getElementById('deletionCheck');
+  el.textContent = '読み込み中...';
+  try {
+    const order = encodeURIComponent('削除日時') + '.desc';
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/deletion_check?select=*&order=${order}&limit=100`,
+      { headers: HEADERS }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data.length === 0) {
+      el.textContent = '削除された申告はまだありません';
+      return;
+    }
+
+    const rows = data.map(r => {
+      // 100枚以上が入れ直しなしで消えた行を目立たせる
+      const warn = r['判定'] === '削除のみ' && r['削除枚数'] >= 100;
+      const after = r['入れ直し枚数'] == null ? '—' : `${Number(r['入れ直し枚数'])}枚`;
+      return `<tr style="${warn ? 'background:#fff0f0' : ''}">
+        <td style="padding:4px 10px;font-size:12px">${String(r['削除日時']).slice(0, 16).replace('T', ' ')}</td>
+        <td style="padding:4px 10px">${Number(r['削除枚数'])}枚</td>
+        <td style="padding:4px 10px">${after}</td>
+        <td style="padding:4px 10px">${r['判定']}</td>
+      </tr>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div style="margin-bottom:8px;color:#555">新しい順に${data.length}件</div>
+      <table style="font-size:13px;border-collapse:collapse;background:white;border-radius:6px;overflow:hidden">
+        <tr style="background:#2c3e50;color:white">
+          <th style="padding:6px 10px;text-align:left">削除日時（JST）</th>
+          <th style="padding:6px 10px;text-align:left">削除枚数</th>
+          <th style="padding:6px 10px;text-align:left">入れ直し枚数</th>
+          <th style="padding:6px 10px;text-align:left">判定</th>
+        </tr>
+        ${rows}
+      </table>
+      <div style="margin-top:8px;font-size:11px;color:#999">判定は目安です / 赤は100枚以上が入れ直しなしで削除されたもの</div>
+    `;
+  } catch(e) {
+    el.textContent = '❌ 取得失敗: ' + e.message;
+  }
+}
 
 async function loadVisitStats() {
   const el = document.getElementById('visitStats');
