@@ -25,6 +25,9 @@ interface Props {
 
 const EDITIONS: Edition[] = ['first_a', 'first_b', 'normal'];
 
+// まだ報告がない枠の見た目
+const EMPTY_BOX = 'bg-white text-gray-500 outline-dashed outline-1 -outline-offset-1 outline-gray-300';
+
 const STOCK_ORDER: Record<string, number> = {
   '500+': 0, '200-499': 1, '30-199': 2, '1-29': 3, 'none': 4, 'unknown': 5,
 };
@@ -344,12 +347,12 @@ export function StoreList({ prefectureCode, header }: Props) {
                     </button>
                   </div>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                   {EDITIONS.map((ed) => {
                     const entry = (storeStock as Record<string, StockEntry>)[ed];
                     const colorClass = entry
                       ? STOCK_RANGE_COLORS[entry.quantity_range as StockRange] ?? 'bg-gray-100 text-gray-500'
-                      : 'bg-white text-gray-500 outline-dashed outline-1 -outline-offset-1 outline-gray-300';
+                      : EMPTY_BOX;
                     return (
                       <div key={ed} className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${colorClass}`}>
                         <div className="opacity-80 text-[10px] leading-none mb-0.5">{EDITION_LABELS[ed]}</div>
@@ -359,12 +362,14 @@ export function StoreList({ prefectureCode, header }: Props) {
                       </div>
                     );
                   })}
+                  {/* 枚数ではないので、在庫の四角と区別して丸くする（あり＝ピンク、なし＝薄いグレー） */}
+                  <div className={`flex h-10 flex-col items-center justify-center rounded-full px-3.5 text-[10px] font-medium ${
+                    !bonus[store.id] ? EMPTY_BOX : bonus[store.id] === '3形態特典あり' ? 'bg-[#FBC4DE] text-gray-900' : 'bg-gray-100 text-gray-700'
+                  }`}>
+                    <div className="opacity-80 text-[8.5px] leading-none mb-1">3形態特典</div>
+                    <div className="font-bold leading-none">{bonus[store.id] ? BONUS_LABELS[bonus[store.id]] : '未更新'}</div>
+                  </div>
                 </div>
-                {bonus[store.id] && (
-                  <p className="mt-2 text-xs text-gray-700">
-                    3形態特典：<span className="font-bold">{BONUS_LABELS[bonus[store.id]]}</span>
-                  </p>
-                )}
                 <CommentSection storeId={store.id} onCommentSubmitted={() => setShowFireworks(true)} />
               </div>
             );
@@ -374,6 +379,8 @@ export function StoreList({ prefectureCode, header }: Props) {
       {selectedStore && (
         <UpdateModal
           store={selectedStore}
+          stock={stock[selectedStore.id] ?? {}}
+          knownBonus={bonus[selectedStore.id] ?? null}
           onClose={() => setSelectedStore(null)}
           onSuccess={() => { loadData(true); setShowFireworks(true); }}
         />

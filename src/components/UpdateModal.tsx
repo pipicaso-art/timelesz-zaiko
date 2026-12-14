@@ -1,13 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import type { Store, Edition, BonusNote } from '@/types';
+import type { Store, Edition, StockRange, BonusNote } from '@/types';
 import { EDITION_LABELS, BONUS_LABELS, MAX_STOCK_QUANTITY, stockText, toStockRange } from '@/types';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
 import { SHARE_TAGS, formatAsOf, shareLink, xPostUrl } from '@/lib/share';
 
+type KnownStock = Partial<Record<Edition, { quantity_range: StockRange; quantity: number | null }>>;
+
 interface Props {
   store: Store;
+  stock: KnownStock; // すでに報告されている、この店舗の在庫
+  knownBonus: BonusNote | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -15,11 +19,15 @@ interface Props {
 const EDITIONS: Edition[] = ['first_a', 'first_b', 'normal'];
 const BONUSES = Object.keys(BONUS_LABELS) as BonusNote[];
 
-function buildShareUrl(store: Store, edition: Edition, quantity: number, bonus: BonusNote | null) {
+// 3形態すべての在庫を並べる。報告がない形態は「未更新」
+function buildShareUrl(store: Store, stock: KnownStock, bonus: BonusNote | null) {
   const lines = [
     `【在庫情報】${store.name}`,
     formatAsOf(new Date()),
-    `${EDITION_LABELS[edition]}：${stockText(toStockRange(quantity), quantity)}`,
+    ...EDITIONS.map((ed) => {
+      const entry = stock[ed];
+      return `${EDITION_LABELS[ed]}：${entry ? stockText(entry.quantity_range, entry.quantity) : '未更新'}`;
+    }),
     ...(bonus ? [`3形態特典：${BONUS_LABELS[bonus]}`] : []),
     '',
     SHARE_TAGS,
@@ -31,7 +39,7 @@ function buildShareUrl(store: Store, edition: Edition, quantity: number, bonus: 
 const choiceClass = (selected: boolean) =>
   `btn ${selected ? 'btn-choice border border-choice' : 'btn-plain'}`;
 
-export function UpdateModal({ store, onClose, onSuccess }: Props) {
+export function UpdateModal({ store, stock, knownBonus, onClose, onSuccess }: Props) {
   const [edition, setEdition] = useState<Edition>('first_a');
   const [quantityText, setQuantityText] = useState('');
   const [bonus, setBonus] = useState<BonusNote | null>(null);
@@ -39,8 +47,14 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
   // 更新が済み、その後に内容を変えていないとき true。続けてXに共有できるよう画面は閉じない
   const [updated, setUpdated] = useState(false);
   const [error, setError] = useState('');
+  // この画面で送った在庫。一覧の読み直しを待たずに、Xの投稿へ入れる
+  const [sent, setSent] = useState<KnownStock>({});
 
   const quantity = quantityText === '' ? null : Number(quantityText);
+
+  const shareStock: KnownStock = { ...stock, ...sent };
+  if (quantity !== null) shareStock[edition] = { quantity_range: toStockRange(quantity), quantity };
+  const shareBonus = bonus ?? knownBonus;
 
   function handleQuantityChange(value: string) {
     // 全角の数字でも入力できるように半角へそろえ、数字以外は取り除く
@@ -75,6 +89,7 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
         const data = await res.json();
         throw new Error(data.message || '更新に失敗しました');
       }
+      setSent((prev) => ({ ...prev, [edition]: { quantity_range: toStockRange(quantity), quantity } }));
       setUpdated(true);
       onSuccess();
     } catch (err) {
@@ -108,7 +123,13 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
             <div className="flex gap-2 flex-wrap">
               {EDITIONS.map((ed) => (
                 <button key={ed} type="button" aria-pressed={edition === ed}
-                  onClick={() => { setEdition(ed); setUpdated(false); }}
+                  onClick={() => {
+                    if (ed === edition) return;
+                    setEdition(ed);
+                    // 更新が済んだ枚数を、次に選んだ盤種の枚数と取り違えないように空にする
+                    if (updated) setQuantityText('');
+                    setUpdated(false);
+                  }}
                   className={choiceClass(edition === ed)}>
                   {EDITION_LABELS[ed]}
                 </button>
@@ -146,12 +167,12 @@ export function UpdateModal({ store, onClose, onSuccess }: Props) {
             </button>
             <p className="text-xs text-gray-600 mt-2 text-center"><span className="inline-block">※更新するボタンをおしてから、</span><span className="inline-block">Xに共有してください</span></p>
           </div>
-          {quantity === null ? (
+          {Object.keys(shareStock).length === 0 ? (
             <button type="button" disabled className={`${shareClass} bg-gray-200 text-gray-400`}>{shareLabel}</button>
           ) : (
-            <a href={buildShareUrl(store, edition, quantity, bonus)}
+            <a href={buildShareUrl(store, shareStock, shareBonus)}
               // 画面を開いたままでも、押した時点の日時が入るように作り直す
-              onClick={(e) => { e.currentTarget.href = buildShareUrl(store, edition, quantity, bonus); }}
+              onClick={(e) => { e.currentTarget.href = buildShareUrl(store, shareStock, shareBonus); }}
               target="_blank" rel="noopener noreferrer"
               className={`${shareClass} btn-slate`}>
               {shareLabel}
