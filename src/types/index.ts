@@ -35,6 +35,15 @@ export const STOCK_RANGE_COLORS: Record<StockRange, string> = {
   unknown: 'bg-gray-600 text-gray-300',
 };
 
+// 新シングルのフラゲ日(2027/2/2)より前の報告は、前作「消えない花火」の在庫として扱う
+const CURRENT_RELEASE_STOCK_FROM = new Date('2027-02-02T00:00:00+09:00').getTime();
+
+export const OLD_STOCK_COLOR = 'bg-gray-100 text-gray-400';
+
+export function isOldStock(createdAt: string): boolean {
+  return new Date(createdAt).getTime() < CURRENT_RELEASE_STOCK_FROM;
+}
+
 export interface Store {
   id: string;
   name: string;

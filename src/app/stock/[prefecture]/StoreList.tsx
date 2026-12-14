@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import type { Store, Edition, StockRange } from '@/types';
-import { EDITION_LABELS, STOCK_RANGE_LABELS, STOCK_RANGE_COLORS } from '@/types';
+import { EDITION_LABELS, STOCK_RANGE_LABELS, STOCK_RANGE_COLORS, OLD_STOCK_COLOR, isOldStock } from '@/types';
+import { getClosureLabel, HIDDEN_STORE_IDS } from '@/data/closedStores';
 import { UpdateModal } from '@/components/UpdateModal';
 import { CommentSection } from '@/components/CommentSection';
 import { Fireworks } from '@/components/Fireworks';
@@ -55,6 +56,10 @@ function getLatestUpdate(storeStock: Record<string, StockEntry>): string | null 
 }
 
 export function StoreList({ prefectureCode }: Props) {
+  // 練習ページは前作扱いにせず、色つきのまま表示する
+  const isOld = (entry: StockEntry) => prefectureCode !== 'demo' && isOldStock(entry.created_at);
+  const currentStock = (storeStock: Record<string, StockEntry>) =>
+    Object.fromEntries(Object.entries(storeStock).filter(([, entry]) => !isOld(entry)));
   const [stores, setStores] = useState<Store[]>([]);
   const [stock, setStock] = useState<Record<string, Record<Edition, StockEntry>>>({});
   const [loading, setLoading] = useState(true);
@@ -82,7 +87,7 @@ export function StoreList({ prefectureCode }: Props) {
         setStock({});
         return;
       }
-      setStores(storesData);
+      setStores(storesData.filter((s) => !HIDDEN_STORE_IDS.has(s.id)));
 
       // 在庫データを取得
       const storeIds = storesData.map((s) => s.id).join(',');
@@ -180,7 +185,7 @@ export function StoreList({ prefectureCode }: Props) {
       if (!bTime) return -1;
       return new Date(bTime).getTime() - new Date(aTime).getTime();
     }
-    return (STOCK_ORDER[getBestStock(stock[a.id] || {})] ?? 5) - (STOCK_ORDER[getBestStock(stock[b.id] || {})] ?? 5);
+    return (STOCK_ORDER[getBestStock(currentStock(stock[a.id] || {}))] ?? 5) - (STOCK_ORDER[getBestStock(currentStock(stock[b.id] || {}))] ?? 5);
   });
 
   return (
@@ -239,6 +244,9 @@ export function StoreList({ prefectureCode }: Props) {
           {locating ? '取得中...' : '現在地から探す'}
         </button>
       </div>
+      {Object.values(stock).some((s) => Object.values(s).some(isOld)) && (
+        <p className="text-xs text-gray-500 mb-3">※グレーの在庫は、前作「消えない花火」のときの情報です</p>
+      )}
       {searchQuery && <p className="text-sm text-gray-500 mb-3">「{searchQuery}」の検索結果：{sorted.length}件</p>}
       {loading ? (
         <div className="space-y-3">
@@ -257,6 +265,7 @@ export function StoreList({ prefectureCode }: Props) {
             const isFavorite = favorites.has(store.id);
             const latestTime = getLatestUpdate(storeStock as Record<string, StockEntry>);
             const dist = distances[store.id];
+            const closure = getClosureLabel(store.id);
             return (
               <div key={store.id}
                 className={`bg-white border rounded-xl p-4 transition-colors shadow-sm ${isFavorite ? 'border-emerald-300' : 'border-gray-200'}`}>
@@ -264,6 +273,11 @@ export function StoreList({ prefectureCode }: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-bold text-gray-900 text-sm">{store.name}</h3>
+                      {closure && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-700 text-white leading-none">
+                          {closure.badge}
+                        </span>
+                      )}
                       {store.oricon && (
                         <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200 leading-none">
                           <svg className="w-2.5 h-2.5" viewBox="0 0 12 12" fill="currentColor">
@@ -286,6 +300,7 @@ export function StoreList({ prefectureCode }: Props) {
                         </span>
                       )}
                     </div>
+                    {closure && <p className="text-xs font-medium text-gray-700 mt-0.5">{closure.detail}</p>}
                     <a href={`https://maps.google.com/?q=${encodeURIComponent(store.address || (store.name + ' ' + store.prefecture))}`}
                       target="_blank" rel="noopener noreferrer"
                       className="text-xs text-blue-400 hover:text-blue-600 mt-0.5 inline-block">
@@ -312,7 +327,9 @@ export function StoreList({ prefectureCode }: Props) {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {EDITIONS.map((ed) => {
                     const entry = (storeStock as Record<string, StockEntry>)[ed];
-                    const colorClass = entry
+                    const colorClass = entry && isOld(entry)
+                      ? OLD_STOCK_COLOR
+                      : entry
                       ? STOCK_RANGE_COLORS[entry.quantity_range as StockRange] ?? 'bg-gray-100 text-gray-500'
                       : 'bg-gray-100 text-gray-400';
                     return (

@@ -255,7 +255,7 @@ export function WelcomeCelebration() {
           className="text-yellow-300 font-black text-sm mb-4 tracking-widest"
           style={{ textShadow: '0 0 12px rgba(255,200,0,0.9)' }}
         >
-          🎉 予約枚数 2万枚突破！ 🎉
+          🎉 予約枚数 4万枚突破！ 🎉
         </p>
         <p
           className="text-white font-black"
