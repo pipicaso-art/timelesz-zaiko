@@ -23,6 +23,11 @@ body {
   background: #F4F6F7 url('/theme/bg-zayu.svg') center top / 720px;
 }
 
+/* ヘッダーの色。背景と同じく、CDの発売ごとにここを差し替える（文字は白） */
+.theme-header {
+  background-color: #D3202A;
+}
+
 @media (min-width: 1024px) {
   .theme-bg {
     background-size: 1000px;
