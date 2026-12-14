@@ -57,8 +57,8 @@ export default function HomePage() {
         </div>
 
         <div>
-          <h2 className="theme-label text-xl font-bold text-gray-900 mb-3">店舗在庫を都道府県から探す</h2>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm">
+          <h2 className="theme-label text-xl font-bold text-gray-900 mb-3">🔍 店舗在庫を都道府県から探す</h2>
+          <div className="bg-white border border-gray-200 rounded-xl px-1.5 py-3 sm:p-4 shadow-sm">
             <PrefectureMap />
           </div>
         </div>
