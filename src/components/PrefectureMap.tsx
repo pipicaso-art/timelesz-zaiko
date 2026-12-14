@@ -8,14 +8,14 @@ type Region = (typeof REGIONS)[number];
 type Box = { x: number; y: number; w: number; h: number };
 
 // 地方の色（メンバーカラーを、濃い文字が読める明るさにしたもの）
-const REGION_COLORS: Record<Region, { bg: string; border: string; pale: string }> = {
-  '北海道・東北': { bg: '#BBA4FA', border: '#A78BF6', pale: '#E0D6FD' }, // 紫
-  '関東': { bg: '#74D7EA', border: '#4CC7DE', pale: '#C0EDF6' }, // 水色
-  '中部': { bg: '#7FDDA2', border: '#58CC83', pale: '#C5F0D5' }, // 緑
-  '関西': { bg: '#F5929C', border: '#EC727F', pale: '#FACED2' }, // 赤
-  '中国': { bg: '#BCE36F', border: '#A3D04B', pale: '#E1F2BE' }, // 黄緑
-  '四国': { bg: '#F8A5CD', border: '#F084B8', pale: '#FCD6E8' }, // ピンク
-  '九州・沖縄': { bg: '#EDF0F3', border: '#CBD2D9', pale: '#F8F9FB' }, // 白（薄いグレー）
+const REGION_COLORS: Record<Region, { bg: string; border: string }> = {
+  '北海道・東北': { bg: '#BBA4FA', border: '#A78BF6' }, // 紫
+  '関東': { bg: '#74D7EA', border: '#4CC7DE' }, // 水色
+  '中部': { bg: '#7FDDA2', border: '#58CC83' }, // 緑
+  '関西': { bg: '#F5929C', border: '#EC727F' }, // 赤
+  '中国': { bg: '#BCE36F', border: '#A3D04B' }, // 黄緑
+  '四国': { bg: '#F8A5CD', border: '#F084B8' }, // ピンク
+  '九州・沖縄': { bg: '#EDF0F3', border: '#CBD2D9' }, // 白（薄いグレー）
 };
 
 // 地図の上での県の位置 [左, 上, 幅, 高さ]。1 が1マス分。地方どうしは 0.3 ずつ離している
@@ -50,7 +50,6 @@ const TILES: Record<string, [number, number, number, number]> = {
 };
 
 const ROW = 0.92; // 1マスの高さ（幅に対する比）
-const PAD = 0.13; // 地方の下に敷く薄い色が、県のマスからはみ出す幅
 const MAP: Box = { x: -1.05, y: -0.05, w: 14.5, h: 13.9 * ROW };
 const HEADER = 0.18; // 拡大したとき、上の見出しと「全国」ボタンのために空ける割合
 const MAX_ZOOM = 3.4;
@@ -123,31 +122,13 @@ export function PrefectureMap() {
           const color = REGION_COLORS[r];
           const prefs = PREFECTURES_BY_REGION[r];
           return (
-            // 全国の地図では、地方のかたまり全体が1つのボタンのように沈む
+            // 全国の地図では、押した地方のかたまり全体が少し沈む
             <div
               key={r}
               className={`absolute inset-0 pointer-events-none transition duration-500 ease-out motion-reduce:transition-none ${
                 hidden ? 'opacity-0' : 'opacity-100'
               } ${region ? '' : 'active:translate-y-[2px] active:duration-75'}`}
-              style={region ? undefined : { filter: `drop-shadow(0 2px 0 ${color.border}) drop-shadow(0 1px 2px rgb(0 0 0 / 0.2))` }}
             >
-              {prefs.map((pref) => {
-                const box = tileBox(pref.code);
-                return (
-                  <span
-                    key={pref.code}
-                    aria-hidden="true"
-                    onClick={() => setRegion(r)}
-                    className={`absolute rounded-[3px] transition-all duration-500 ease-out motion-reduce:transition-none ${
-                      region ? 'opacity-0' : 'pointer-events-auto cursor-pointer'
-                    }`}
-                    style={{
-                      ...place({ x: box.x - PAD, y: box.y - PAD, w: box.w + PAD * 2, h: box.h + PAD * 2 }, view),
-                      backgroundColor: color.pale,
-                    }}
-                  />
-                );
-              })}
               {prefs.map((pref) => {
                 const box = tileBox(pref.code);
                 const label = shortName(pref.name);
