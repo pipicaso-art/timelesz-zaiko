@@ -1,6 +1,6 @@
 import { SHARE_TAGS, SITE_URL, xPostUrl } from '@/lib/share';
 import { Sidebar } from '@/components/Sidebar';
-import { PrefectureList } from '@/components/PrefectureList';
+import { PrefectureMap } from '@/components/PrefectureMap';
 import { SalesProgress } from '@/components/SalesProgress';
 import { ReleaseCountdown } from '@/components/ReleaseCountdown';
 import { WelcomeCelebration } from '@/components/WelcomeCelebration';
@@ -60,8 +60,8 @@ export default function HomePage() {
 
         <div>
           <h2 className="text-xl font-bold text-gray-900 mb-4">店舗在庫を都道府県から探す</h2>
-          <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-            <PrefectureList />
+          <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm">
+            <PrefectureMap />
           </div>
         </div>
 
