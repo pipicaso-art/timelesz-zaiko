@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { ja } from 'date-fns/locale';
-import type { Store, Edition, StockRange } from '@/types';
-import { EDITION_LABELS, STOCK_RANGE_LABELS, STOCK_RANGE_COLORS, STOCK_RESET_AT } from '@/types';
+import type { Store, Edition, StockRange, BonusNote } from '@/types';
+import { EDITION_LABELS, stockText, STOCK_RANGE_COLORS, STOCK_RESET_AT, BONUS_LABELS, isBonusNote } from '@/types';
 import { getClosureLabel, HIDDEN_STORE_IDS } from '@/data/closedStores';
 import { UpdateModal } from '@/components/UpdateModal';
 import { CommentSection } from '@/components/CommentSection';
@@ -13,7 +13,7 @@ import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
 
 interface StockEntry {
   quantity_range: StockRange;
-  note: string | null;
+  quantity: number | null;
   created_at: string;
 }
 
@@ -49,6 +49,11 @@ function getBestStock(storeStock: Record<string, StockEntry>): StockRange {
   return nonNone.sort((a, b) => (STOCK_ORDER[a] ?? 5) - (STOCK_ORDER[b] ?? 5))[0] ?? 'unknown';
 }
 
+// 同じ区分の店舗どうしを枚数の多い順に並べるための値
+function getMaxQuantity(storeStock: Record<string, StockEntry>): number {
+  return Math.max(0, ...Object.values(storeStock).map((e) => e.quantity ?? 0));
+}
+
 function getLatestUpdate(storeStock: Record<string, StockEntry>): string | null {
   const entries = Object.values(storeStock);
   if (entries.length === 0) return null;
@@ -58,6 +63,7 @@ function getLatestUpdate(storeStock: Record<string, StockEntry>): string | null 
 export function StoreList({ prefectureCode }: Props) {
   const [stores, setStores] = useState<Store[]>([]);
   const [stock, setStock] = useState<Record<string, Record<Edition, StockEntry>>>({});
+  const [bonus, setBonus] = useState<Record<string, BonusNote>>({});
   const [loading, setLoading] = useState(true);
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
@@ -89,10 +95,15 @@ export function StoreList({ prefectureCode }: Props) {
       // 在庫データを取得（練習ページ以外は、リセット日時より前の報告を除く）
       const storeIds = storesData.map((s) => s.id).join(',');
       const since = prefectureCode === 'demo' ? '' : `&created_at=gte.${STOCK_RESET_AT}`;
-      const stockRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/latest_stock?store_id=in.(${storeIds})&select=*${since}`,
-        { headers: SUPABASE_HEADERS, cache: fresh ? 'reload' : 'default' }
-      );
+      const options: RequestInit = { headers: SUPABASE_HEADERS, cache: fresh ? 'reload' : 'default' };
+      const [stockRes, bonusData] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/latest_stock?store_id=in.(${storeIds})&select=*${since}`, options),
+        // 3形態特典は、特典を選ばずに更新されても消えないよう、店舗ごとに最後に報告された内容を使う
+        fetch(
+          `${SUPABASE_URL}/rest/v1/stock_updates?store_id=in.(${storeIds})&note=in.(${encodeURIComponent(Object.keys(BONUS_LABELS).join(','))})&select=store_id,note&order=created_at.desc${since}`,
+          options
+        ).then((r) => r.json()).catch(() => []),
+      ]);
       const stockData = await stockRes.json();
 
       const stockByStore: Record<string, Record<Edition, StockEntry>> = {};
@@ -100,11 +111,17 @@ export function StoreList({ prefectureCode }: Props) {
         if (!stockByStore[item.store_id]) stockByStore[item.store_id] = {} as Record<Edition, StockEntry>;
         stockByStore[item.store_id][item.edition as Edition] = {
           quantity_range: item.quantity_range,
-          note: item.note,
+          quantity: item.quantity ?? null,
           created_at: item.created_at,
         };
       }
       setStock(stockByStore);
+
+      const bonusByStore: Record<string, BonusNote> = {};
+      for (const item of Array.isArray(bonusData) ? bonusData : []) {
+        if (isBonusNote(item.note)) bonusByStore[item.store_id] ??= item.note;
+      }
+      setBonus(bonusByStore);
     } finally {
       setLoading(false);
     }
@@ -183,13 +200,16 @@ export function StoreList({ prefectureCode }: Props) {
       if (!bTime) return -1;
       return new Date(bTime).getTime() - new Date(aTime).getTime();
     }
-    return (STOCK_ORDER[getBestStock(stock[a.id] || {})] ?? 5) - (STOCK_ORDER[getBestStock(stock[b.id] || {})] ?? 5);
+    return (
+      (STOCK_ORDER[getBestStock(stock[a.id] || {})] ?? 5) - (STOCK_ORDER[getBestStock(stock[b.id] || {})] ?? 5) ||
+      getMaxQuantity(stock[b.id] || {}) - getMaxQuantity(stock[a.id] || {})
+    );
   });
 
   return (
     <>
       {sortType === 'distance' && userCoords && (
-        <div className="mb-3 flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+        <div className="mb-3 flex items-center gap-2 text-xs text-gray-900 bg-choice/10 border border-choice/50 rounded-lg px-3 py-2">
           <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -204,14 +224,14 @@ export function StoreList({ prefectureCode }: Props) {
           </svg>
           <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="店舗名で検索..."
-            className="w-full bg-white border border-gray-300 rounded-lg pl-9 pr-4 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
+            className="w-full bg-white border border-gray-300 rounded-lg pl-9 pr-4 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-choice-dark focus:ring-1 focus:ring-choice-dark" />
           {searchQuery && (
             <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700">×</button>
           )}
         </div>
         <div className="relative">
           <button onClick={() => setSortOpen((v) => !v)}
-            className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm text-gray-700 hover:border-emerald-500 transition-colors min-w-[170px] justify-between">
+            className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm text-gray-700 hover:border-choice-dark transition-colors min-w-[170px] justify-between">
             <span>{SORT_LABELS[sortType]}</span>
             <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -221,9 +241,9 @@ export function StoreList({ prefectureCode }: Props) {
             <div className="absolute top-full mt-1 right-0 bg-white border border-gray-200 rounded-xl shadow-lg z-10 min-w-[190px] overflow-hidden">
               {(['stock', 'name', 'recent', 'distance'] as SortType[]).map((type) => (
                 <button key={type} onClick={() => { setSortType(type); setSortOpen(false); }}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors flex items-center gap-2 ${sortType === type ? 'text-emerald-700 bg-emerald-50' : 'text-gray-700 hover:bg-gray-50'}`}>
+                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors flex items-center gap-2 ${sortType === type ? 'text-gray-900 bg-choice/20' : 'text-gray-700 hover:bg-gray-50'}`}>
                   {sortType === type ? (
-                    <svg className="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 shrink-0 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                   ) : <span className="w-4 shrink-0" />}
@@ -234,8 +254,8 @@ export function StoreList({ prefectureCode }: Props) {
           )}
         </div>
         <button onClick={handleLocate} disabled={locating}
-          className={`flex items-center gap-2 border rounded-lg px-4 py-2 text-sm transition-colors disabled:opacity-50 whitespace-nowrap ${sortType === 'distance' ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-white border-gray-300 text-gray-700 hover:border-emerald-500'}`}>
-          <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          className={`flex items-center gap-2 border rounded-lg px-4 py-2 text-sm transition-colors disabled:opacity-50 whitespace-nowrap ${sortType === 'distance' ? 'bg-choice/20 border-choice-dark text-gray-900' : 'bg-white border-gray-300 text-gray-700 hover:border-choice-dark'}`}>
+          <svg className="w-4 h-4 text-choice-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
@@ -263,18 +283,18 @@ export function StoreList({ prefectureCode }: Props) {
             const closure = getClosureLabel(store.id);
             return (
               <div key={store.id}
-                className={`bg-white border rounded-xl p-4 transition-colors shadow-sm ${isFavorite ? 'border-emerald-300' : 'border-gray-200'}`}>
+                className={`bg-white border rounded-xl p-4 transition-colors shadow-sm ${isFavorite ? 'border-choice' : 'border-gray-200'}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-bold text-gray-900 text-sm">{store.name}</h3>
                       {closure && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-700 text-white leading-none">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate text-white leading-none">
                           {closure.badge}
                         </span>
                       )}
                       {store.oricon && (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200 leading-none">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-white text-slate border border-gray-300 leading-none">
                           <svg className="w-2.5 h-2.5" viewBox="0 0 12 12" fill="currentColor">
                             <rect x="1" y="6" width="2" height="5" rx="0.5"/><rect x="4.5" y="3.5" width="2" height="7.5" rx="0.5"/><rect x="8" y="1" width="2" height="10" rx="0.5"/>
                           </svg>
@@ -282,7 +302,7 @@ export function StoreList({ prefectureCode }: Props) {
                         </span>
                       )}
                       {store.billboard && (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700 border border-blue-200 leading-none">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-white text-slate border border-gray-300 leading-none">
                           <svg className="w-2.5 h-2.5" viewBox="0 0 12 12" fill="currentColor">
                             <rect x="1" y="4" width="2" height="7" rx="0.5"/><rect x="4.5" y="2" width="2" height="9" rx="0.5"/><rect x="8" y="5" width="2" height="6" rx="0.5"/>
                           </svg>
@@ -290,7 +310,7 @@ export function StoreList({ prefectureCode }: Props) {
                         </span>
                       )}
                       {sortType === 'distance' && dist != null && (
-                        <span className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5">
+                        <span className="text-xs text-gray-900 bg-choice/10 border border-choice/50 rounded px-1.5 py-0.5">
                           {dist < 1 ? `${Math.round(dist * 1000)}m` : `${dist.toFixed(1)}km`}
                         </span>
                       )}
@@ -298,7 +318,7 @@ export function StoreList({ prefectureCode }: Props) {
                     {closure && <p className="text-xs font-medium text-gray-700 mt-0.5">{closure.detail}</p>}
                     <a href={`https://maps.google.com/?q=${encodeURIComponent(store.address || (store.name + ' ' + store.prefecture))}`}
                       target="_blank" rel="noopener noreferrer"
-                      className="text-xs text-blue-400 hover:text-blue-600 mt-0.5 inline-block">
+                      className="text-xs text-slate underline hover:text-gray-900 mt-0.5 inline-block">
                       🗺 {store.address || '地図で確認'}
                     </a>
                     {latestTime && (
@@ -309,12 +329,12 @@ export function StoreList({ prefectureCode }: Props) {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button onClick={() => toggleFavorite(store.id)}
-                      className={`text-lg transition-colors ${isFavorite ? 'text-emerald-500' : 'text-gray-300 hover:text-emerald-400'}`}
+                      className={`text-lg transition-colors ${isFavorite ? 'text-action' : 'text-gray-300 hover:text-action'}`}
                       title={isFavorite ? 'お気に入り解除' : 'お気に入りに追加'}>
                       {isFavorite ? '★' : '☆'}
                     </button>
                     <button onClick={() => setSelectedStore(store)}
-                      className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
+                      className="bg-choice hover:bg-choice-dark text-gray-900 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
                       更新
                     </button>
                   </div>
@@ -324,29 +344,21 @@ export function StoreList({ prefectureCode }: Props) {
                     const entry = (storeStock as Record<string, StockEntry>)[ed];
                     const colorClass = entry
                       ? STOCK_RANGE_COLORS[entry.quantity_range as StockRange] ?? 'bg-gray-100 text-gray-500'
-                      : 'bg-gray-100 text-gray-400';
+                      : 'bg-white text-gray-500 outline-dashed outline-1 -outline-offset-1 outline-gray-300';
                     return (
                       <div key={ed} className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${colorClass}`}>
                         <div className="opacity-80 text-[10px] leading-none mb-0.5">{EDITION_LABELS[ed]}</div>
                         <div className="font-bold">
-                          {entry ? (STOCK_RANGE_LABELS[entry.quantity_range as StockRange] ?? entry.quantity_range) : '未更新'}
+                          {entry ? stockText(entry.quantity_range, entry.quantity) : '未更新'}
                         </div>
                       </div>
                     );
                   })}
                 </div>
-                {EDITIONS.some((ed) => (storeStock as Record<string, StockEntry>)[ed]?.note) && (
-                  <div className="mt-2 space-y-1">
-                    {EDITIONS.map((ed) => {
-                      const entry = (storeStock as Record<string, StockEntry>)[ed];
-                      if (!entry?.note) return null;
-                      return (
-                        <p key={ed} className="text-xs text-gray-500">
-                          <span className="font-medium">{EDITION_LABELS[ed]}：</span>{entry.note}
-                        </p>
-                      );
-                    })}
-                  </div>
+                {bonus[store.id] && (
+                  <p className="mt-2 text-xs text-gray-700">
+                    3形態特典：<span className="font-bold">{BONUS_LABELS[bonus[store.id]]}</span>
+                  </p>
                 )}
                 <CommentSection storeId={store.id} onCommentSubmitted={() => setShowFireworks(true)} />
               </div>

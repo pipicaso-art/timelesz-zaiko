@@ -4,12 +4,13 @@
 
 :root {
   --background: #f9fafb;
-  --foreground: #111827;
+  --foreground: #2B343D;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  font-weight: 300;
   font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
 }
 

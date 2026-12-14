@@ -44,15 +44,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
             <a href="/" className="flex items-center gap-2">
               <span className="text-xl font-black tracking-tight text-gray-900">
-                TSZ<span className="text-emerald-600">在庫チェッカー</span>
+                TSZ在庫チェッカー
               </span>
             </a>
             <div className="flex items-center gap-4 text-sm text-gray-500">
               <span className="hidden sm:block">※ファンサイト（unofficial）</span>
-              <a href="/onlinestore" className="text-red-600 hover:text-red-700 font-bold transition-colors">
+              <a href="/onlinestore" className="text-action hover:text-action-dark font-bold transition-colors">
                 🛒 オンライン予約
               </a>
             </div>
+          </div>
+          {/* メンバーカラーの線 */}
+          <div className="flex h-1" aria-hidden="true">
+            {['bg-member-red', 'bg-member-purple', 'bg-member-green', 'bg-member-pink', 'bg-member-lime', 'bg-member-aqua', 'bg-member-white'].map((c) => (
+              <span key={c} className={`flex-1 ${c}`} />
+            ))}
           </div>
         </header>
         <VisitTracker />

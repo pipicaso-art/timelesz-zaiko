@@ -447,7 +447,7 @@ export function ReservationCounter() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="bg-purple-600 hover:bg-purple-700 disabled:bg-purple-300 text-white text-sm font-black px-4 py-2 rounded-lg transition-colors whitespace-nowrap"
+            className="bg-action hover:bg-action-dark disabled:opacity-40 text-white text-sm font-black px-4 py-2 rounded-lg transition-colors whitespace-nowrap"
           >
             {loading ? '送信中…' : '予約した！'}
           </button>

@@ -35,7 +35,7 @@ export default async function PrefecturePage({ params }: Props) {
     <main className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
       <div className="flex-1 min-w-0 space-y-6">
         <nav className="text-sm text-gray-500">
-          <Link href="/" className="hover:text-emerald-600 transition-colors">ホーム</Link>
+          <Link href="/" className="hover:text-gray-900 transition-colors">ホーム</Link>
           <span className="mx-2">›</span>
           <span className="text-gray-700">{displayName}</span>
         </nav>
@@ -44,13 +44,13 @@ export default async function PrefecturePage({ params }: Props) {
           <p className="text-gray-500 text-sm mt-1">timelesz「ザユウノメイ / 本当のことを言うと」の店舗在庫情報を確認・更新できます</p>
         </div>
         {isDemo && (
-          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800">
+          <div className="bg-choice/10 border border-choice/50 rounded-xl p-4 text-sm text-gray-700">
             <strong>✏️ 練習モード</strong><br />
             「更新」ボタンを押して、在庫情報の入力方法を確認できます。
           </div>
         )}
         {!isDemo && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-800">
+          <div className="bg-choice/10 border border-choice/50 rounded-xl p-4 text-sm text-gray-900">
             <strong>在庫情報を確認したら「更新」ボタンを押して教えてください！</strong><br />
             みんなで在庫情報を共有しましょう ✨
           </div>

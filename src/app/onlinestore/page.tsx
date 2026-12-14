@@ -61,7 +61,7 @@ export default function OnlineStorePage() {
       <div className="flex-1 min-w-0 space-y-6">
         {/* パンくず */}
         <nav className="text-sm text-gray-500">
-          <Link href="/" className="hover:text-emerald-600 transition-colors">
+          <Link href="/" className="hover:text-gray-900 transition-colors">
             ホーム
           </Link>
           <span className="mx-2">›</span>
@@ -109,7 +109,7 @@ export default function OnlineStorePage() {
               href="https://ovtp.jp/9117529"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-black text-sm text-center px-4 py-3 rounded-xl transition-colors"
+              className="flex-1 bg-choice hover:bg-choice-dark text-gray-900 font-black text-sm text-center px-4 py-3 rounded-xl transition-colors"
             >
               [CD＋Blu-ray] の予約はコチラ！
             </a>
@@ -117,7 +117,7 @@ export default function OnlineStorePage() {
               href="https://ovtp.jp/9117529"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-black text-sm text-center px-4 py-3 rounded-xl transition-colors"
+              className="flex-1 bg-choice hover:bg-choice-dark text-gray-900 font-black text-sm text-center px-4 py-3 rounded-xl transition-colors"
             >
               [CD＋DVD] の予約はコチラ！
             </a>
@@ -132,7 +132,7 @@ export default function OnlineStorePage() {
               href="https://timelesz.lnk.to/270203"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm px-5 py-3 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-choice hover:bg-choice-dark text-gray-900 font-black text-sm px-5 py-3 rounded-xl transition-colors"
             >
               🎵 各ストアの予約ページへ（一覧）
             </a>
@@ -144,13 +144,13 @@ export default function OnlineStorePage() {
                 href={store.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-white border border-gray-200 hover:border-emerald-400 rounded-xl p-4 transition-colors group shadow-sm"
+                className="bg-white border border-gray-200 hover:border-choice-dark rounded-xl p-4 transition-colors group shadow-sm"
               >
                 <div className="flex items-center gap-3">
                   <span className="text-2xl">{store.icon}</span>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-bold text-gray-900 group-hover:text-emerald-600 transition-colors">
+                      <h3 className="font-bold text-gray-900 group-hover:text-gray-900 transition-colors">
                         {store.name}
                       </h3>
                       {store.badge && (
@@ -164,7 +164,7 @@ export default function OnlineStorePage() {
                       <p className="text-gray-400 text-xs mt-0.5">{store.note}</p>
                     )}
                   </div>
-                  <span className="text-gray-400 group-hover:text-emerald-600 transition-colors">→</span>
+                  <span className="text-gray-400 group-hover:text-gray-900 transition-colors">→</span>
                 </div>
               </a>
             ))}

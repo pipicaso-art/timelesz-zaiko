@@ -97,12 +97,12 @@ export function CommentSection({ storeId, onCommentSubmitted }: Props) {
           placeholder="コメントを追加... (Ctrl+Enterで送信)"
           rows={2}
           maxLength={200}
-          className="flex-1 text-xs bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 resize-none"
+          className="flex-1 text-xs bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-choice-dark focus:ring-1 focus:ring-choice-dark resize-none"
         />
         <button
           onClick={handleSubmit}
           disabled={!text.trim() || submitting}
-          className="shrink-0 w-8 h-8 flex items-center justify-center bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white rounded-lg transition-colors"
+          className="shrink-0 w-8 h-8 flex items-center justify-center bg-action hover:bg-action-dark disabled:opacity-40 text-white rounded-lg transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />

@@ -6,7 +6,7 @@ export function PrefectureList() {
     <div className="space-y-3">
       {REGIONS.map((region) => (
         <div key={region}>
-          <h3 className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1.5">
+          <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-1.5">
             {region}
           </h3>
           <div className="flex flex-wrap gap-1.5">
@@ -14,7 +14,7 @@ export function PrefectureList() {
               <Link
                 key={pref.code}
                 href={`/stock/${pref.code}`}
-                className="text-sm text-gray-700 hover:text-emerald-600 hover:underline transition-colors"
+                className="text-sm text-gray-700 hover:text-gray-900 hover:underline transition-colors"
               >
                 {pref.name}
               </Link>

@@ -24,15 +24,15 @@ export function ReleaseCountdown() {
   if (daysUntil > 0) {
     return (
       <div className="text-right">
-        <span className="text-emerald-600 font-black text-2xl">{daysUntil}</span>
-        <span className="text-emerald-500 text-sm ml-1">日後に発売</span>
+        <span className="text-gray-900 font-black text-2xl">{daysUntil}</span>
+        <span className="text-gray-900 text-sm ml-1">日後に発売</span>
       </div>
     );
   }
 
   return (
     <div className="text-right">
-      <span className="text-emerald-600 font-bold text-sm">🎉 発売中！</span>
+      <span className="text-gray-900 font-bold text-sm">🎉 発売中！</span>
     </div>
   );
 }

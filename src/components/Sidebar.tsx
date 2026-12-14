@@ -24,13 +24,13 @@ export function Sidebar() {
             メニュー
           </h2>
           <nav className="space-y-1">
-            <Link href="/" className="block text-sm text-gray-600 hover:text-emerald-600 transition-colors py-1">
+            <Link href="/" className="block text-sm text-gray-600 hover:text-gray-900 transition-colors py-1">
               🏠 ホーム
             </Link>
-            <Link href="/onlinestore" className="block text-sm text-gray-600 hover:text-emerald-600 transition-colors py-1">
+            <Link href="/onlinestore" className="block text-sm text-gray-600 hover:text-gray-900 transition-colors py-1">
               🛒 オンラインで購入はこちらから
             </Link>
-            <Link href="/stock/demo" className="block text-sm text-gray-600 hover:text-emerald-600 transition-colors py-1">
+            <Link href="/stock/demo" className="block text-sm text-gray-600 hover:text-gray-900 transition-colors py-1">
               ✏️ 練習用
             </Link>
           </nav>

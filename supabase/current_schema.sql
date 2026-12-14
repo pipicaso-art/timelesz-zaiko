@@ -57,7 +57,8 @@ CREATE TABLE IF NOT EXISTS public.stock_updates (
   edition text NOT NULL,
   quantity_range text NOT NULL,
   note text,
-  created_at timestamp with time zone DEFAULT now() NOT NULL
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  quantity integer
 );
 
 CREATE TABLE IF NOT EXISTS public.stores (
@@ -98,6 +99,8 @@ ALTER TABLE public.song_stats ADD CONSTRAINT song_stats_pkey PRIMARY KEY (id);
 ALTER TABLE public.stock_updates ADD CONSTRAINT stock_updates_edition_check CHECK ((edition = ANY (ARRAY['first_a'::text, 'first_b'::text, 'normal'::text])));
 
 ALTER TABLE public.stock_updates ADD CONSTRAINT stock_updates_pkey PRIMARY KEY (id);
+
+ALTER TABLE public.stock_updates ADD CONSTRAINT stock_updates_quantity_check CHECK (((quantity >= 0) AND (quantity <= 9999)));
 
 ALTER TABLE public.stock_updates ADD CONSTRAINT stock_updates_quantity_range_check CHECK ((quantity_range = ANY (ARRAY['500+'::text, '200-499'::text, '30-199'::text, '1-29'::text, 'none'::text])));
 
@@ -149,7 +152,8 @@ CREATE OR REPLACE VIEW public.latest_stock AS
     su.created_at,
     s.name AS store_name,
     s.prefecture,
-    s.prefecture_code
+    s.prefecture_code,
+    su.quantity
    FROM stock_updates su
      JOIN stores s ON su.store_id = s.id
   ORDER BY su.store_id, su.edition, su.created_at DESC;

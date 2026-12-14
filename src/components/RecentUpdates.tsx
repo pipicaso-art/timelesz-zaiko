@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { ja } from 'date-fns/locale';
-import { EDITION_LABELS, STOCK_RANGE_LABELS, STOCK_RANGE_COLORS, STOCK_RESET_AT } from '@/types';
+import { EDITION_LABELS, stockText, STOCK_RANGE_COLORS, STOCK_RESET_AT, isBonusNote } from '@/types';
 import type { Edition, StockRange } from '@/types';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
 
@@ -12,6 +12,7 @@ interface RecentUpdate {
   id: string;
   edition: string;
   quantity_range: string;
+  quantity: number | null;
   note: string | null;
   created_at: string;
   stores: {
@@ -28,7 +29,7 @@ export function RecentUpdates() {
 
   useEffect(() => {
     fetch(
-      `${SUPABASE_URL}/rest/v1/stock_updates?select=id,edition,quantity_range,note,created_at,stores(id,name,prefecture,prefecture_code)&created_at=gte.${STOCK_RESET_AT}&order=created_at.desc&limit=10`,
+      `${SUPABASE_URL}/rest/v1/stock_updates?select=id,edition,quantity_range,quantity,note,created_at,stores(id,name,prefecture,prefecture_code)&created_at=gte.${STOCK_RESET_AT}&order=created_at.desc&limit=10`,
       { headers: SUPABASE_HEADERS }
     )
       .then((r) => r.json())
@@ -58,14 +59,14 @@ export function RecentUpdates() {
           <li key={update.id} className="text-sm">
             <Link
               href={`/stock/${store.prefecture_code}`}
-              className="hover:text-emerald-600 transition-colors"
+              className="hover:text-gray-900 transition-colors"
             >
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-gray-800 font-medium">{store.name}</span>
                 <span
                   className={`inline-block rounded px-1.5 py-0.5 text-xs font-bold ${STOCK_RANGE_COLORS[range] ?? 'bg-gray-100 text-gray-600'}`}
                 >
-                  {STOCK_RANGE_LABELS[range] ?? update.quantity_range}
+                  {stockText(range, update.quantity)}
                 </span>
               </div>
               <div className="text-gray-400 text-xs mt-0.5">
@@ -75,7 +76,7 @@ export function RecentUpdates() {
                   locale: ja,
                 })}
               </div>
-              {update.note && (
+              {isBonusNote(update.note) && (
                 <div className="text-gray-500 text-xs">{update.note}</div>
               )}
             </Link>

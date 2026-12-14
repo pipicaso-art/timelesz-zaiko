@@ -14,7 +14,7 @@ export default function DemoPage() {
       <div className="flex-1 min-w-0 space-y-6">
         {/* パンくず */}
         <nav className="text-sm text-gray-500">
-          <Link href="/" className="hover:text-emerald-600 transition-colors">
+          <Link href="/" className="hover:text-gray-900 transition-colors">
             ホーム
           </Link>
           <span className="mx-2">›</span>
@@ -33,7 +33,7 @@ export default function DemoPage() {
         </div>
 
         {/* 練習用バナー */}
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800">
+        <div className="bg-choice/10 border border-choice/50 rounded-xl p-4 text-sm text-gray-700">
           <strong>✏️ 練習モード</strong>
           <br />
           「更新」ボタンを押して、在庫情報の入力方法を確認できます。

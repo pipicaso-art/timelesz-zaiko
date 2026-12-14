@@ -1,3 +1,4 @@
+import { SHARE_TAGS, SITE_URL, xPostUrl } from '@/lib/share';
 import { Sidebar } from '@/components/Sidebar';
 import { PrefectureList } from '@/components/PrefectureList';
 import { SalesProgress } from '@/components/SalesProgress';
@@ -35,20 +36,20 @@ export default function HomePage() {
           <p className="text-gray-600 text-sm mb-3">在庫情報はXでも共有してください！</p>
           <div className="flex gap-2 justify-center flex-wrap">
             <a href="/stock/demo"
-              className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
+              className="inline-flex items-center gap-2 bg-choice hover:bg-choice-dark text-gray-900 text-sm font-bold px-4 py-2 rounded-full transition-colors">
               ✏️ まず練習！
             </a>
-            <a href="https://x.com/intent/tweet?text=%23TSZ%E5%9C%A8%E5%BA%AB%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%20%23TSZ%E5%9C%A8%E5%BA%AB%E6%83%85%E5%A0%B1_%E3%82%B6%E3%83%A6%E3%82%A6%E3%83%8E%E3%83%A1%E3%82%A4%20%23timelesz_%E3%82%B6%E3%83%A6%E3%82%A6x%E3%81%BB%E3%82%93%E3%81%93%E3%81%A8%20%23TSZ%E5%9C%A8%E5%BA%AB%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC_%E3%82%B6%E3%83%A6%E3%82%A6x%E3%81%BB%E3%82%93%E3%81%93%E3%81%A8%20https%3A%2F%2Ftimelesz-zaiko-static.pages.dev"
+            <a href={xPostUrl(`${SHARE_TAGS} ${SITE_URL}`)}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#1d9bf0] hover:bg-[#1a8cd8] text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
+              className="inline-flex items-center gap-2 bg-slate hover:bg-slate-dark text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
               ポスト（リンク付き）
             </a>
-            <a href="https://x.com/intent/tweet?text=%23TSZ%E5%9C%A8%E5%BA%AB%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%20%23TSZ%E5%9C%A8%E5%BA%AB%E6%83%85%E5%A0%B1_%E3%82%B6%E3%83%A6%E3%82%A6%E3%83%8E%E3%83%A1%E3%82%A4%20%23timelesz_%E3%82%B6%E3%83%A6%E3%82%A6x%E3%81%BB%E3%82%93%E3%81%93%E3%81%A8%20%23TSZ%E5%9C%A8%E5%BA%AB%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC_%E3%82%B6%E3%83%A6%E3%82%A6x%E3%81%BB%E3%82%93%E3%81%93%E3%81%A8"
+            <a href={xPostUrl(SHARE_TAGS)}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-gray-800 hover:bg-gray-700 text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
+              className="inline-flex items-center gap-2 bg-slate hover:bg-slate-dark text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
@@ -66,7 +67,7 @@ export default function HomePage() {
 
         <div>
           <h2 className="text-xl font-bold mb-2">
-            <a href="/onlinestore" className="text-red-600 hover:text-red-700 transition-colors">
+            <a href="/onlinestore" className="text-action hover:text-action-dark transition-colors">
               🛒 オンライン予約はこちらから →
             </a>
           </h2>

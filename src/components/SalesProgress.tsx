@@ -80,20 +80,20 @@ export function SalesProgress() {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <a href="https://www.billboard-japan.com/" target="_blank" rel="noopener noreferrer"
-                className="text-sm font-medium text-gray-700 hover:underline hover:text-emerald-600 transition-colors">
+                className="text-sm font-medium text-gray-700 hover:underline hover:text-gray-900 transition-colors">
                 Billboard Japan ↗
               </a>
-              <span className="text-sm font-bold text-emerald-600">
+              <span className="text-sm font-bold text-gray-900">
                 {formatCount(stats.billboard_count)}
                 <span className="text-gray-400 font-normal text-xs ml-1">/ {formatCount(stats.target)}</span>
               </span>
             </div>
-            <ProgressBar current={stats.billboard_count} target={stats.target} color="bg-emerald-500" />
+            <ProgressBar current={stats.billboard_count} target={stats.target} color="bg-choice" />
             {formatDate(stats.billboard_date) && (
               <p className="text-xs text-gray-400 mt-1">{formatDate(stats.billboard_date)}</p>
             )}
             {stats.billboard_count >= stats.target && (
-              <p className="text-xs text-emerald-600 mt-1 font-medium">🎉 目標達成！</p>
+              <p className="text-xs text-gray-900 mt-1 font-medium">🎉 目標達成！</p>
             )}
           </div>
           <div>
