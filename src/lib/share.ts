@@ -4,7 +4,7 @@ export const SHARE_TAGS = '#TSZ在庫チェッカー #timelesz_ザユウxほん�
 const SITE_URL = 'https://timelesz-zaiko-static.pages.dev';
 
 // Xはリンク先の画像をURLごとに覚えるため、リンクカードの画像を変えたらこの数字を増やして読み直させる
-const CARD_VERSION = 4;
+const CARD_VERSION = 5;
 
 // Xに貼るサイトのURL。path は '/stock/tokyo' のように書く
 export function shareLink(path = '/') {
