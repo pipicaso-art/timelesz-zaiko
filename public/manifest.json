@@ -1,7 +1,7 @@
 {
   "name": "timelesz在庫チェッカー",
   "short_name": "TSZ在庫",
-  "description": "timelesz「消えない花火」のCD在庫を全国で共有するファンサイト",
+  "description": "timelesz「ザユウノメイ / 本当のことを言うと」のCD在庫を全国で共有するファンサイト",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#2DD4BF",

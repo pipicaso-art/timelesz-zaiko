@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!pref) return { title: 'TSZ在庫チェッカー' };
   return {
     title: `${pref.name}の在庫 | TSZ在庫チェッカー`,
-    description: `timelesz「消えない花火」の${pref.name}のCDショップ在庫状況`,
+    description: `timelesz「ザユウノメイ / 本当のことを言うと」の${pref.name}のCDショップ在庫状況`,
   };
 }
 
@@ -41,7 +41,7 @@ export default async function PrefecturePage({ params }: Props) {
         </nav>
         <div>
           <h1 className="text-2xl font-black text-gray-900">{displayName}の在庫</h1>
-          <p className="text-gray-500 text-sm mt-1">timelesz「消えない花火」の店舗在庫情報を確認・更新できます</p>
+          <p className="text-gray-500 text-sm mt-1">timelesz「ザユウノメイ / 本当のことを言うと」の店舗在庫情報を確認・更新できます</p>
         </div>
         {isDemo && (
           <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800">

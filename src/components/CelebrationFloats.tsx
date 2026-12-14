@@ -110,7 +110,7 @@ export function CelebrationFloats() {
       }
     }
 
-    const LINES = ['消えない花火', 'timelesz', '発売おめでとう！！！！！！'];
+    const LINES = ['ザユウノメイ / 本当のことを言うと', 'timelesz', '発売おめでとう！！！！！！'];
     const RAINBOW = ['#FF4081','#FF9800','#FFEB3B','#4CAF50','#00BCD4','#9C27B0','#E91E63'];
 
     function drawText(frame: number) {
@@ -118,7 +118,7 @@ export function CelebrationFloats() {
       const pulse = 1 + Math.sin(frame * 0.06) * 0.04;
 
       LINES.forEach((line, i) => {
-        const sizes = [canvas.width * 0.07, canvas.width * 0.055, canvas.width * 0.065];
+        const sizes = [canvas.width * 0.05, canvas.width * 0.055, canvas.width * 0.065];
         const yPos = [canvas.height * 0.30, canvas.height * 0.42, canvas.height * 0.54];
         const size = Math.round(sizes[i] * pulse);
         ctx.font = `900 ${size}px "Hiragino Sans", "Yu Gothic", sans-serif`;
