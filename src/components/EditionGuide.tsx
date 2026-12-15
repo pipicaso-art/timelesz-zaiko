@@ -128,6 +128,39 @@ export function EditionGuide() {
           </table>
           <p className="text-[11px] text-gray-400 mt-1 px-1">※全形態にシリアルコード入りプレイリストカード封入</p>
         </div>
+
+        {/* 3形態同時予約購入特典。A・B・通常盤を枠で囲んで、もらえる物を書く */}
+        <div className="mx-2 mb-3 rounded-xl border-2 border-[#F48FB1] bg-[#FFF5F9] p-3">
+          <p className="text-center text-sm font-bold text-gray-900">🎁 3形態同時予約購入特典</p>
+          <div className="mt-2 flex items-center justify-center gap-1.5">
+            {EDITIONS.slice(0, 3).map((e, i) => (
+              <span key={e.name} className="flex items-center gap-1.5">
+                {i > 0 && <span className="font-bold text-[#E0679A]" aria-hidden="true">＋</span>}
+                <span className="flex flex-col items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={e.image} alt="" className="w-14 h-14 rounded-lg object-cover" />
+                  <span className="mt-0.5 text-[10px] text-gray-700 whitespace-nowrap">{e.name}</span>
+                </span>
+              </span>
+            ))}
+          </div>
+          <p className="mt-1 text-center text-[11px] text-gray-500">
+            A・Bは Blu-ray同士 か DVD同士 でそろえてね
+          </p>
+          <ol className="mt-2 space-y-1.5 text-[13px] leading-snug text-gray-800">
+            <li>
+              <b>① ストリーミング映像の視聴用シリアルコード</b>
+              <span className="block text-xs text-gray-600">
+                バラエティ『おいおいおい！それって本当なのかい？本当に◯◯しているのは誰？』（約51分）
+              </span>
+              <span className="block text-[11px] text-gray-500">
+                コード登録 2/2（火）10:00〜2/7（日）23:59 ／ 視聴 〜3/31（水）23:59
+              </span>
+            </li>
+            <li><b>② オリジナルセルフィートレカ 7枚セット</b><span className="text-xs text-gray-600">（ソロ絵柄7種）</span></li>
+            <li><b>③ アクリルめじるしタム</b><span className="text-xs text-gray-600">（約50mm×50mm）</span></li>
+          </ol>
+        </div>
         <a href="/onlinestore" className="text-link justify-between border-t border-gray-200 px-3">
           <span>🛒 オンライン予約はこちら</span>
           <span aria-hidden="true">→</span>
