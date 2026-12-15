@@ -13,23 +13,35 @@ export default function HomePage() {
     <main className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
       <div className="flex-1 min-w-0 space-y-6">
         <div className="card p-6">
-          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 mb-1">ザユウノメイ /</h1>
-          <p className="text-3xl sm:text-4xl font-black text-gray-900 mb-2">本当のことを言うと</p>
+          {/* 1行に収まるように、スマホでは画面の幅に合わせて文字の大きさを変える */}
+          <h1 className="text-[length:min(calc((100vw_-_82px)/16.8),2.25rem)] leading-tight whitespace-nowrap font-black text-gray-900 mb-2">
+            ザユウノメイ / 本当のことを言うと
+          </h1>
           <div className="flex justify-between items-baseline mb-3">
             <p className="text-base italic text-gray-500">timelesz</p>
             <ReleaseCountdown />
           </div>
-          <a
-            href="https://timelesz.lnk.to/honkoto_1125"
-            target="_blank" rel="noopener noreferrer"
-            className="text-link justify-between mb-3">
-            <span>🎵 「本当のことを言うと」先行配信中</span>
-            <span aria-hidden="true">→</span>
-          </a>
+          {/* 公式YouTubeの動画。CDの発売ごとに、アドレスの最後の動画番号と title を差し替える */}
+          <iframe
+            src="https://www.youtube.com/embed/1THMm8vHYPM"
+            title="timelesz「本当のことを言うと」(YouTube ver.)"
+            className="block w-full max-w-2xl mx-auto aspect-video rounded-2xl bg-black mb-5"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
           <SalesProgress>
             <p className="text-xs text-gray-400 mt-4 text-center">※3形態同時予約購入特典あり（詳細後日解禁）</p>
             <p className="text-xs text-gray-400 mt-1 text-center">※FC会員限定盤は受注生産限定（予約期間：〜2026/12/21）</p>
           </SalesProgress>
+          <a
+            href="https://timelesz.lnk.to/honkoto_1125"
+            target="_blank" rel="noopener noreferrer"
+            className="text-link justify-between mt-4 -mb-2">
+            <span className="text-[15px] tracking-tight sm:text-base sm:tracking-normal">🎵 「本当のことを言うと」先行配信中</span>
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
 
         <div className="card p-4 text-center">
