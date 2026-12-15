@@ -71,20 +71,30 @@ export function EditionGuide() {
 
       {/* お知らせ。FC限定盤の申込の締め切り */}
       <a href={FC_URL} target="_blank" rel="noopener noreferrer"
-        className="mt-3 flex items-center gap-2 min-h-[44px] rounded-xl bg-[#FDECEC] px-3 py-1.5 text-[13px] sm:text-sm hover:bg-[#FBDADA] transition-colors">
+        className="mt-3 flex items-center gap-2 min-h-[44px] rounded-xl border-2 border-action bg-white pl-2 overflow-hidden"
+        aria-label="TOPIX：FC限定は12月21日（月）まで！予約はこちら">
         <span className="shrink-0 rounded-full bg-action px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white">TOPIX</span>
-        <span className="min-w-0 flex-1 font-bold text-gray-900 leading-snug">FC限定は12月21日（月）まで！</span>
-        <span className="shrink-0 text-xs sm:text-sm font-bold text-action whitespace-nowrap">予約はこちら →</span>
+        {/* 右から左へ流れ続ける文字。同じ文を2つ並べて、切れ目なくつなぐ */}
+        <span className="min-w-0 flex-1 overflow-hidden" aria-hidden="true">
+          <span className="marquee flex w-max">
+            {[0, 1].map((i) => (
+              <span key={i} className="pr-12 text-sm font-bold whitespace-nowrap">
+                <span className="text-gray-900">FC限定は12月21日（月）まで！</span>
+                <span className="text-action ml-3">予約はこちら →</span>
+              </span>
+            ))}
+          </span>
+        </span>
       </a>
 
       {/* 押すと開く比べる表。スマホでは指で横に動かして見る */}
-      <details className="group mt-3 rounded-xl border border-gray-300">
-        <summary className="flex items-center justify-center gap-1.5 min-h-[44px] cursor-pointer list-none text-sm font-bold text-gray-700 [&::-webkit-details-marker]:hidden">
+      <details className="group mt-3 rounded-xl group-open:border-0 open:border open:border-gray-300">
+        <summary className="btn btn-choice w-full cursor-pointer list-none text-[15px] shadow-sm [&::-webkit-details-marker]:hidden group-open:rounded-b-none">
           <span className="transition-transform group-open:rotate-180" aria-hidden="true">▼</span>
           <span className="group-open:hidden">4つの違いを表で見比べる</span>
           <span className="hidden group-open:inline">表を閉じる</span>
         </summary>
-        <p className="sm:hidden text-center text-[11px] text-gray-400 -mt-1 mb-2">← 指で横に動かして見られます →</p>
+        <p className="sm:hidden text-center text-[11px] text-gray-400 mt-2 mb-2">← 指で横に動かして見られます →</p>
         <div className="overflow-x-auto pr-2 pb-2">
           <table className="min-w-[700px] w-full border-separate border-spacing-1 text-xs leading-snug">
             <thead>
@@ -116,12 +126,12 @@ export function EditionGuide() {
           </table>
           <p className="text-[11px] text-gray-400 mt-1 px-1">※全形態にシリアルコード入りプレイリストカード封入</p>
         </div>
+        <a href="/onlinestore" className="text-link justify-between border-t border-gray-200 px-3">
+          <span>🛒 オンライン予約はこちら</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </details>
 
-      <a href="/onlinestore" className="text-link justify-between mt-1">
-        <span>🛒 オンライン予約はこちら</span>
-        <span aria-hidden="true">→</span>
-      </a>
     </section>
   );
 }

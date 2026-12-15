@@ -69,6 +69,19 @@ body {
   }
 }
 
+/* TOPIX の流れる文字。中身を2回並べ、半分動いたところで最初に戻すと切れ目なく続く */
+.marquee {
+  animation: marquee 14s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+/* 動きを減らす設定の人には止めて見せる */
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none; }
+}
+
 /* スクロールバーのカスタマイズ */
 ::-webkit-scrollbar {
   width: 6px;
