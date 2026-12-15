@@ -1,3 +1,5 @@
+import { PurchasePlanner } from './PurchasePlanner';
+
 // 発売形態の説明（トップページの動画の下）。CDの発売ごとに、画像（public/editions/）と中身を差し替える
 // 中身は公式の案内（BONUS_URL）から写している
 const BONUS_URL = 'https://www.universal-music.co.jp/timelesz/news/2026-11-09/';
@@ -130,6 +132,15 @@ export function EditionGuide() {
           <span>🛒 オンライン予約はこちら</span>
           <span aria-hidden="true">→</span>
         </a>
+      </details>
+
+      {/* 購入計画。押すと開いて、タイプごとの枚数と金額が出る */}
+      <details className="group/plan mt-3 rounded-xl open:border open:border-gray-300">
+        <summary className="btn btn-choice w-full cursor-pointer list-none text-sm sm:text-[15px] whitespace-nowrap shadow-sm [&::-webkit-details-marker]:hidden group-open/plan:rounded-b-none">
+          <span className="transition-transform group-open/plan:rotate-180" aria-hidden="true">▼</span>
+          <span>💰 あなたは何派？購入計画してみる</span>
+        </summary>
+        <PurchasePlanner />
       </details>
 
     </section>
