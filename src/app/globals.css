@@ -82,6 +82,16 @@ body {
   .marquee { animation: none; }
 }
 
+/* 貯金で通常盤が1枚増えたとき、上から落ちてくる */
+.piggy-disc { animation: piggy-drop 0.35s ease-out both; }
+@keyframes piggy-drop {
+  from { translate: 0 -24px; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piggy-disc { animation: none; }
+}
+
 /* スクロールバーのカスタマイズ */
 ::-webkit-scrollbar {
   width: 6px;

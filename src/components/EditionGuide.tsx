@@ -1,4 +1,5 @@
 import { PurchasePlanner } from './PurchasePlanner';
+import { PiggyBank } from './PiggyBank';
 
 // 発売形態の説明（トップページの動画の下）。CDの発売ごとに、画像（public/editions/）と中身を差し替える
 // 中身は公式の案内（BONUS_URL）から写している
@@ -174,6 +175,15 @@ export function EditionGuide() {
           <span>💰 あなたは何派？購入計画してみる</span>
         </summary>
         <PurchasePlanner />
+      </details>
+
+      {/* 本当のことを言うと貯金。押すと開く */}
+      <details className="group/pig mt-3 rounded-xl open:border open:border-gray-300">
+        <summary className="btn btn-choice w-full cursor-pointer list-none text-sm sm:text-[15px] whitespace-nowrap shadow-sm [&::-webkit-details-marker]:hidden group-open/pig:rounded-b-none">
+          <span className="transition-transform group-open/pig:rotate-180" aria-hidden="true">▼</span>
+          <span>🐖 本当のことを言うと貯金</span>
+        </summary>
+        <PiggyBank />
       </details>
 
     </section>

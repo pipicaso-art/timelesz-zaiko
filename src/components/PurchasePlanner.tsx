@@ -27,7 +27,7 @@ const TYPES: { id: TypeId; name: string; catch: string }[] = [
   { id: 'mood', name: '気分派', catch: '気分で決めたい' },
 ];
 
-const yen = (n: number) => `¥${n.toLocaleString('ja-JP')}`;
+export const yen = (n: number) => `¥${n.toLocaleString('ja-JP')}`;
 
 // 3形態同時予約購入特典がもらえるセット数。A・B・通常盤を、同じ映像の種類でそろえた組の数
 function bonusSets(c: Counts) {
@@ -36,11 +36,11 @@ function bonusSets(c: Counts) {
   return bd + dvd;
 }
 
-const clamp = (n: number) => Math.max(0, Math.min(999, Number.isFinite(n) ? Math.floor(n) : 0));
+export const clamp = (n: number) => Math.max(0, Math.min(999, Number.isFinite(n) ? Math.floor(n) : 0));
 
 // 枚数の入力。前の値からの変更で渡し、続けて押しても取りこぼさない
-type Change = (update: (v: number) => number) => void;
-function Stepper({ value, onChange, label }: { value: number; onChange: Change; label: string }) {
+export type Change = (update: (v: number) => number) => void;
+export function Stepper({ value, onChange, label }: { value: number; onChange: Change; label: string }) {
   return (
     <span className="inline-flex items-center gap-1">
       <button type="button" onClick={() => onChange((v) => clamp(v - 1))} aria-label={`${label}を1枚減らす`}
