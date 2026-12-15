@@ -6,19 +6,26 @@ import { useEffect, useState } from 'react';
 import { Stepper, clamp, yen } from './PurchasePlanner';
 
 const NORMAL_PRICE = 1320; // 通常盤の値段（税込）
-const STORE_KEY = 'honkoto-piggy-v1';
+// 回数は項目名で覚える（v2）。v1 は項目の並び順で覚えていたので、読み込む時に名前へ直す
+const STORE_KEY = 'honkoto-piggy-v2';
+const OLD_KEY = 'honkoto-piggy-v1';
+const V1_LABELS = [
+  'ランチを外食から手作りで浮かせた！', '気が乗らない会社飲み会断った！', '電車乗らずに歩いた！',
+  '授業ちゃんと受けた！', 'SNSのアンチスルーした！', 'タクシー我慢して歩いた！',
+];
+const V1_PRICES = [800, 7000, 300, 100, 300, 1500];
 
 const PRESETS = [
   { label: 'ランチを外食から手作りで浮かせた！', price: 800 },
   { label: '気が乗らない会社飲み会断った！', price: 7000 },
   { label: '電車乗らずに歩いた！', price: 300 },
   { label: '授業ちゃんと受けた！', price: 100 },
-  { label: 'SNSのアンチスルーした！', price: 300 },
   { label: 'タクシー我慢して歩いた！', price: 1500 },
 ];
 
 type Custom = { label: string; price: number; times: number };
 type Saved = { times: number[]; customs: Custom[] };
+type Stored = { times: Record<string, number>; customs: Custom[] };
 const EMPTY: Saved = { times: PRESETS.map(() => 0), customs: [{ label: '', price: 0, times: 0 }] };
 
 const MAX_SHOWN = 25; // 積み上げて見せる枚数の上限。超えた分は数字で出す
@@ -57,10 +64,23 @@ export function PiggyBank() {
   // この端末に残しておいた内容を読み込む
   useEffect(() => {
     try {
-      const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') as Saved | null;
-      if (s && Array.isArray(s.times) && Array.isArray(s.customs)) {
+      let s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') as Stored | null;
+      if (!s) {
+        const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null') as Saved | null;
+        if (old && Array.isArray(old.times) && Array.isArray(old.customs)) {
+          const times: Record<string, number> = {};
+          V1_LABELS.forEach((l, i) => { times[l] = clamp(old.times[i] ?? 0); });
+          // なくなった項目に入れていた回数は、自由入力の欄に移して合計を減らさない
+          const gone = V1_LABELS.flatMap((l, i) =>
+            !PRESETS.some((p) => p.label === l) && times[l] > 0 ? [{ label: l, price: V1_PRICES[i], times: times[l] }] : []);
+          const customs = old.customs.filter((c) => c.label || c.price || c.times);
+          s = { times, customs: [...gone, ...customs] };
+        }
+      }
+      if (s && s.times && typeof s.times === 'object' && Array.isArray(s.customs)) {
+        const t = s.times;
         setData({
-          times: PRESETS.map((_, i) => clamp(s.times[i] ?? 0)),
+          times: PRESETS.map((p) => clamp(t[p.label] ?? 0)),
           customs: s.customs.length ? s.customs : EMPTY.customs,
         });
       }
@@ -68,7 +88,11 @@ export function PiggyBank() {
     setLoaded(true);
   }, []);
   useEffect(() => {
-    if (loaded) localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    if (!loaded) return;
+    const times: Record<string, number> = {};
+    PRESETS.forEach((p, i) => { times[p.label] = data.times[i]; });
+    localStorage.setItem(STORE_KEY, JSON.stringify({ times, customs: data.customs } satisfies Stored));
+    localStorage.removeItem(OLD_KEY);
   }, [data, loaded]);
 
   const setTimes = (i: number, f: (v: number) => number) =>
