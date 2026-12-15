@@ -1,5 +1,6 @@
 import { PurchasePlanner } from './PurchasePlanner';
-import { PiggyBank, PiggyIcon } from './PiggyBank';
+import { PiggyBank } from './PiggyBank';
+import { CdGiftIcon, ChevronIcon, PiggyCoinIcon } from './SoftIcons';
 
 // 発売形態の説明（トップページの動画の下）。CDの発売ごとに、画像（public/editions/）と中身を差し替える
 // 中身は公式の案内（BONUS_URL）から写している
@@ -91,11 +92,11 @@ export function EditionGuide() {
       </a>
 
       {/* 押すと開く比べる表。スマホでは指で横に動かして見る */}
-      <details className="group mt-3 rounded-xl group-open:border-0 open:border open:border-gray-300">
-        <summary className="btn btn-choice w-full cursor-pointer list-none text-[15px] shadow-sm [&::-webkit-details-marker]:hidden group-open:rounded-b-none">
-          <span className="transition-transform group-open:rotate-180" aria-hidden="true">▼</span>
-          <span className="group-open:hidden">4つの違いを表で見比べる</span>
-          <span className="hidden group-open:inline">表を閉じる</span>
+      <details className="group/fold mt-3 rounded-xl border border-gray-300 bg-white">
+        <summary className="flex items-center gap-3 min-h-[60px] px-3 py-2 cursor-pointer list-none rounded-xl hover:bg-gray-50 [&::-webkit-details-marker]:hidden group-open/fold:rounded-b-none group-open/fold:border-b group-open/fold:border-gray-200">
+          <span className="w-11 h-11 shrink-0 rounded-xl bg-[#EAF3FB] flex items-center justify-center overflow-hidden"><CdGiftIcon className="w-9 h-9" /></span>
+          <span className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-gray-900"><span className="inline-block">4つのCDの違い・</span><span className="inline-block">特典を見比べる</span></span>
+          <ChevronIcon className="w-5 h-5 shrink-0 text-gray-500 transition-transform group-open/fold:rotate-180" />
         </summary>
         <p className="sm:hidden text-center text-[11px] text-gray-400 mt-2 mb-2">← 指で横に動かして見られます →</p>
         <div className="overflow-x-auto pr-2 pb-2">
@@ -169,19 +170,22 @@ export function EditionGuide() {
       </details>
 
       {/* 購入計画。押すと開いて、タイプごとの枚数と金額が出る */}
-      <details className="group/plan mt-3 rounded-xl open:border open:border-gray-300">
-        <summary className="btn btn-choice w-full cursor-pointer list-none text-sm sm:text-[15px] whitespace-nowrap shadow-sm [&::-webkit-details-marker]:hidden group-open/plan:rounded-b-none">
-          <span className="transition-transform group-open/plan:rotate-180" aria-hidden="true">▼</span>
-          <span>💰 あなたは何派？購入計画してみる</span>
+      <details className="group/fold mt-3 rounded-xl border border-gray-300 bg-white">
+        <summary className="flex items-center gap-3 min-h-[60px] px-3 py-2 cursor-pointer list-none rounded-xl hover:bg-gray-50 [&::-webkit-details-marker]:hidden group-open/fold:rounded-b-none group-open/fold:border-b group-open/fold:border-gray-200">
+          <span className="w-11 h-11 shrink-0 rounded-xl bg-[#FFF6DC] flex items-center justify-center overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/planner/greedy-face.png" alt="" className="w-11 h-11 object-cover" /></span>
+          <span className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-gray-900"><span className="inline-block">あなたは何派？</span><span className="inline-block">タイプ別購入計算ツール</span></span>
+          <ChevronIcon className="w-5 h-5 shrink-0 text-gray-500 transition-transform group-open/fold:rotate-180" />
         </summary>
         <PurchasePlanner />
       </details>
 
       {/* 本当のことを言うと貯金。押すと開く */}
-      <details className="group/pig mt-3 rounded-xl open:border open:border-gray-300">
-        <summary className="btn btn-choice w-full cursor-pointer list-none text-sm sm:text-[15px] whitespace-nowrap shadow-sm [&::-webkit-details-marker]:hidden group-open/pig:rounded-b-none">
-          <span className="transition-transform group-open/pig:rotate-180" aria-hidden="true">▼</span>
-          <span className="inline-flex items-center gap-1.5"><PiggyIcon className="w-7 h-6" />本当のことを言うと貯金</span>
+      <details className="group/fold mt-3 rounded-xl border border-gray-300 bg-white">
+        <summary className="flex items-center gap-3 min-h-[60px] px-3 py-2 cursor-pointer list-none rounded-xl hover:bg-gray-50 [&::-webkit-details-marker]:hidden group-open/fold:rounded-b-none group-open/fold:border-b group-open/fold:border-gray-200">
+          <span className="w-11 h-11 shrink-0 rounded-xl bg-[#FDEFF4] flex items-center justify-center overflow-hidden"><PiggyCoinIcon className="w-9 h-9" /></span>
+          <span className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-gray-900"><span className="inline-block">本当のことを言うと</span><span className="inline-block">貯まる貯金</span></span>
+          <ChevronIcon className="w-5 h-5 shrink-0 text-gray-500 transition-transform group-open/fold:rotate-180" />
         </summary>
         <PiggyBank />
       </details>
