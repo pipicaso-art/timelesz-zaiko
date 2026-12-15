@@ -5,6 +5,7 @@ import { LocateButton } from '@/components/LocateButton';
 import { SalesProgress } from '@/components/SalesProgress';
 import { ReleaseCountdown } from '@/components/ReleaseCountdown';
 import { WelcomeCelebration } from '@/components/WelcomeCelebration';
+import { EditionGuide } from '@/components/EditionGuide';
 export default function HomePage() {
 
   return (
@@ -31,6 +32,7 @@ export default function HomePage() {
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
           />
+          <EditionGuide />
           <SalesProgress>
             <p className="text-xs text-gray-400 mt-4 text-center">※3形態同時予約購入特典あり（詳細後日解禁）</p>
             <p className="text-xs text-gray-400 mt-1 text-center">※FC会員限定盤は受注生産限定（予約期間：〜2026/12/21）</p>
