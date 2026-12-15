@@ -1,6 +1,6 @@
 'use client';
 
-// 「🐖 本当のことを言うと貯金」。我慢したことの回数を入れると金額がたまり、
+// 「本当のことを言うと貯金」。我慢したことの回数を入れると金額がたまり、
 // 横に、その金額で買える通常盤が積み上がっていく。入れた内容はこの端末にだけ残る
 import { useEffect, useState } from 'react';
 import { Stepper, clamp, yen } from './PurchasePlanner';
@@ -22,6 +22,33 @@ type Saved = { times: number[]; customs: Custom[] };
 const EMPTY: Saved = { times: PRESETS.map(() => 0), customs: [{ label: '', price: 0, times: 0 }] };
 
 const MAX_SHOWN = 25; // 積み上げて見せる枚数の上限。超えた分は数字で出す
+
+// ピンクの豚の貯金箱のアイコン。ボタンの見出しで使う
+export function PiggyIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 26" className={className} aria-hidden="true">
+      {/* 足 */}
+      <rect x="8" y="19" width="4" height="6" rx="1.5" fill="#E77FA8" />
+      <rect x="20" y="19" width="4" height="6" rx="1.5" fill="#E77FA8" />
+      {/* しっぽ */}
+      <path d="M2.5 13c-2-1-1-3.5.8-2.6" fill="none" stroke="#E77FA8" strokeWidth="1.6" strokeLinecap="round" />
+      {/* 耳 */}
+      <path d="M9 6 10 1.5 14 5z" fill="#E77FA8" />
+      {/* からだ */}
+      <ellipse cx="15" cy="13" rx="12" ry="9" fill="#F9A8C9" />
+      {/* 鼻 */}
+      <ellipse cx="27.5" cy="13.5" rx="3" ry="3.4" fill="#F27FAF" />
+      <circle cx="26.9" cy="12.6" r=".7" fill="#B94A78" />
+      <circle cx="26.9" cy="14.6" r=".7" fill="#B94A78" />
+      {/* 目とほっぺ */}
+      <circle cx="21.5" cy="10.5" r="1.2" fill="#3A2A33" />
+      <ellipse cx="22.5" cy="14.5" rx="1.6" ry="1" fill="#F27FAF" opacity=".7" />
+      {/* お金を入れる口と、入るコイン */}
+      <rect x="11" y="4.6" width="6" height="1.6" rx=".8" fill="#B94A78" />
+      <circle cx="14" cy="2.6" r="2.4" fill="#F7C948" stroke="#E0A82E" strokeWidth=".8" />
+    </svg>
+  );
+}
 
 export function PiggyBank() {
   const [data, setData] = useState<Saved>(EMPTY);
@@ -63,7 +90,7 @@ export function PiggyBank() {
       {/* たまった金額と、その横に積み上がる通常盤。入力中も見えるよう上に貼りつく */}
       <div className="sticky top-14 z-10 mb-3 flex items-end gap-3 rounded-xl border-2 border-[#F48FB1] bg-[#FFF5F9] px-3 py-2 shadow-sm">
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-gray-600"><span className="text-xl align-middle" aria-hidden="true">🐖</span> 貯まった合計</p>
+          <p className="text-xs text-gray-600">貯まった合計</p>
           <p className="text-3xl font-black text-action leading-tight">{yen(total)}</p>
           <p className="text-sm font-bold text-gray-800">
             通常盤 <span className="text-2xl text-choice-vivid">{discs}</span> 枚分！
