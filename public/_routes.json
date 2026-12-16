@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "関所（functions/_middleware.js）とデータベースの中継を動かす場所だけを書く。ふつうのページでは動かさない",
+  "include": ["/admin", "/admin/", "/admin.html", "/supabase-proxy/*"],
+  "exclude": []
+}
