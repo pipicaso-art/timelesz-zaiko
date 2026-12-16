@@ -33,6 +33,9 @@ export function Sidebar() {
             <Link href="/stock/demo" className="block text-sm text-gray-600 hover:text-gray-900 transition-colors py-1">
               ✏️ 練習用
             </Link>
+            <Link href="/about" className="block text-sm text-gray-600 hover:text-gray-900 transition-colors py-1">
+              ℹ️ 当サイトについて
+            </Link>
           </nav>
         </div>
 

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import './globals.css';
 import { VisitTracker } from '@/components/VisitTracker';
@@ -66,6 +67,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="border-t border-gray-200 mt-16 py-8 text-center text-sm text-gray-500 bg-white">
           <p>TSZ在庫チェッカー — ファンサイト（unofficial）</p>
+          <p className="mt-2">
+            <Link href="/about" className="underline underline-offset-2 hover:text-gray-800">当サイトについて</Link>
+          </p>
         </footer>
       </body>
     </html>
