@@ -20,6 +20,14 @@ const SKUS: { id: Sku; name: string; price: number; fc?: boolean }[] = [
 const ZERO: Counts = { aBd: 0, aDvd: 0, bBd: 0, bDvd: 0, normal: 0, fcBd: 0, fcDvd: 0 };
 
 type TypeId = 'steady' | 'greedy' | 'stack' | 'mood';
+// 選ぶ前のカードの色（明るい色なので、文字は濃い色にする）
+const CARD_COLOR: Record<TypeId, string> = {
+  steady: '#ADCCF7',
+  greedy: '#C3C2C7',
+  stack: '#C3B1F0',
+  mood: '#53C396',
+};
+
 const TYPES: { id: TypeId; name: string; catch: string }[] = [
   { id: 'steady', name: '堅実派', catch: '全部の特典映像を楽しみたい' },
   { id: 'greedy', name: '欲張り派', catch: 'DVDとBlu-rayはどちらも揃えたい' },
@@ -79,13 +87,15 @@ export function PurchasePlanner() {
         {TYPES.map((t) => {
           const on = type === t.id;
           return (
+            // 選ぶ前：色の上に胸から上の絵。選ぶと白い地に全身の絵
             <button key={t.id} type="button" onClick={() => setType(t.id)} aria-pressed={on}
               className={`flex flex-col items-center rounded-xl border-2 px-1 pt-2 pb-2 transition-colors ${
-                on ? 'border-choice-dark bg-choice-pale' : 'border-gray-200 bg-white hover:border-choice'}`}>
+                on ? 'border-choice-dark bg-white' : 'border-transparent hover:opacity-90'}`}
+              style={on ? undefined : { backgroundColor: CARD_COLOR[t.id] }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/planner/${t.id}.png`} alt="" className="h-28 w-auto" />
+              <img src={on ? `/planner/${t.id}.png` : `/planner/${t.id}-bust.png`} alt="" className="h-28 w-auto max-w-full object-contain" />
               <span className="mt-1 text-sm font-bold text-gray-900">{t.name}</span>
-              <span className="text-[10px] leading-tight text-gray-500 text-center">{t.catch}</span>
+              <span className={`text-[10px] leading-tight text-center ${on ? 'text-gray-500' : 'text-gray-800'}`}>{t.catch}</span>
             </button>
           );
         })}
