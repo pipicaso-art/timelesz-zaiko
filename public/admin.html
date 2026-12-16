@@ -761,24 +761,26 @@ async function loadVisitStats() {
     const totalRange = totalRes.headers.get('content-range') || '';
     const total = totalRange.split('/')[1] || '?';
 
-    // 日別（直近14日）
-    const since = new Date(Date.now() - 14*24*60*60*1000).toISOString();
-    const recentRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/visits?select=created_at&created_at=gte.${since}&order=created_at.desc&limit=5000`,
-      { headers: HEADERS }
-    );
-    const recent = await recentRes.json();
-
-    // 日別集計（JST = UTC+9）
-    const byDay = {};
-    recent.forEach(v => {
-      const jst = new Date(new Date(v.created_at).getTime() + 9*60*60*1000);
-      const day = jst.toISOString().slice(0, 10);
-      byDay[day] = (byDay[day] || 0) + 1;
-    });
-
-    const days = Object.keys(byDay).sort().reverse().slice(0, 10);
-    const tableRows = days.map(d => `<tr><td style="padding:2px 12px 2px 0">${d}</td><td style="font-weight:bold;color:#2c3e50">${byDay[d].toLocaleString()}人</td></tr>`).join('');
+    // 日別（直近7日・日本時間）。1回で返る件数に上限（1,000件）があるので、一覧は取らずに日ごとの件数だけを数えてもらう
+    const DAYS = 7;
+    const todayJst = new Date(Date.now() + 9*60*60*1000).toISOString().slice(0, 10);
+    const dayList = [];
+    for (let i = 0; i < DAYS; i++) {
+      const start = new Date(`${todayJst}T00:00:00+09:00`);
+      start.setUTCDate(start.getUTCDate() - i);
+      const end = new Date(start.getTime() + 24*60*60*1000);
+      const label = new Date(start.getTime() + 9*60*60*1000).toISOString().slice(0, 10);
+      dayList.push({ label, start: start.toISOString(), end: end.toISOString() });
+    }
+    const counts = await Promise.all(dayList.map(async (d) => {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/visits?select=id&created_at=gte.${d.start}&created_at=lt.${d.end}&limit=1`,
+        { headers: { ...HEADERS, 'Prefer': 'count=exact' } }
+      );
+      const n = parseInt((res.headers.get('content-range') || '').split('/')[1], 10);
+      return Number.isFinite(n) ? n : null;
+    }));
+    const tableRows = dayList.map((d, i) => `<tr><td style="padding:2px 12px 2px 0">${d.label}</td><td style="font-weight:bold;color:#2c3e50">${counts[i] === null ? '?' : counts[i].toLocaleString() + '人'}</td></tr>`).join('');
 
     el.innerHTML = `
       <div style="margin-bottom:10px;font-size:15px;font-weight:bold;color:#2c3e50">累計訪問者数: <span style="font-size:20px;color:#27ae60">${parseInt(total).toLocaleString()}人</span></div>
