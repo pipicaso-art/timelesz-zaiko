@@ -8,20 +8,14 @@ export const metadata: Metadata = {
 };
 
 const FC_EDITIONS = [
-  { name: '[CD＋Blu-ray]', detail: 'PROS-5056 / ¥1,800（税込）', url: 'https://ovtp.jp/9117529' },
-  { name: '[CD＋DVD]', detail: 'PROS-5057 / ¥1,800（税込）', url: 'https://ovtp.jp/9117529' },
+  { name: '[CD＋Blu-ray]', detail: 'PROS-5056 / ¥1,800（税込）', url: 'https://famikura-store.jp/s/j/item/detail/PROS-5056' },
+  { name: '[CD＋DVD]', detail: 'PROS-5057 / ¥1,800（税込）', url: 'https://famikura-store.jp/s/j/item/detail/PROS-5057' },
 ];
 
 const ONLINE_STORES = [
   {
-    name: '各ストアの予約ページへ（一覧）',
-    url: 'https://timelesz.lnk.to/270203',
-    description: 'まとめて見たいときはこちら',
-    icon: '🎵',
-  },
-  {
     name: 'Amazon',
-    url: 'https://timelesz.lnk.to/270203',
+    url: 'https://www.amazon.co.jp/s?k=%E6%9C%AC%E5%BD%93%E3%81%AE%E3%81%93%E3%81%A8%E3%82%92%E8%A8%80%E3%81%86%E3%81%A8',
     description: 'CD予約・通販',
     icon: '📦',
   },
@@ -33,19 +27,19 @@ const ONLINE_STORES = [
   },
   {
     name: 'HMV&BOOKS online',
-    url: 'https://timelesz.lnk.to/270203',
+    url: 'https://www.hmv.co.jp/search/keyword_%E3%82%B6%E3%83%A6%E3%82%A6%E3%83%8E%E3%83%A1%E3%82%A4+%EF%BC%8F+%E6%9C%AC%E5%BD%93%E3%81%AE%E3%81%93%E3%81%A8%E3%82%92%E8%A8%80%E3%81%86%E3%81%A8/sort_datedesc/target_ALL/type_sr/',
     description: 'CD予約・通販',
     icon: '🎶',
   },
   {
     name: 'タワーレコード オンライン',
-    url: 'https://timelesz.lnk.to/270203',
+    url: 'https://tower.jp/',
     description: 'CD予約・通販・特典情報あり',
     icon: '🗼',
   },
   {
     name: 'セブンネットショッピング',
-    url: 'https://timelesz.lnk.to/270203',
+    url: 'https://7net.omni7.jp/search?q=timelesz%EF%BC%8F%E3%82%B6%E3%83%A6%E3%82%A6%E3%83%8E%E3%83%A1%E3%82%A4+%2F+%E6%9C%AC%E5%BD%93%E3%81%AE%E3%81%93%E3%81%A8%E3%82%92%E8%A8%80%E3%81%86%E3%81%A8&search-button=',
     description: 'CD予約・通販',
     icon: '7️⃣',
   },
