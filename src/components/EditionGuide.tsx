@@ -170,7 +170,8 @@ export function EditionGuide() {
       </details>
 
       {/* 購入計画。押すと開いて、タイプごとの枚数と金額が出る */}
-      <details className="group/fold mt-3 rounded-xl border border-gray-300 bg-white">
+      {/* タイプ別のカードは最初から見せる */}
+      <details open className="group/fold mt-3 rounded-xl border border-gray-300 bg-white">
         <summary className="flex items-center gap-3 min-h-[60px] px-3 py-2 cursor-pointer list-none rounded-xl hover:bg-gray-50 [&::-webkit-details-marker]:hidden group-open/fold:rounded-b-none group-open/fold:border-b group-open/fold:border-gray-200">
           <span className="w-11 h-11 shrink-0 rounded-xl bg-[#FFF6DC] flex items-center justify-center overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/planner/greedy-face.png" alt="" className="w-11 h-11 object-cover" /></span>
