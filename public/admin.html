@@ -799,31 +799,67 @@ async function loadLargeEntries() {
   const el = document.getElementById('largeEntries');
   el.textContent = '読み込み中...';
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/reservations?count=gte.100&select=id,count,session_id,created_at&order=count.desc&limit=50`,
-      { headers: HEADERS }
-    );
-    const data = await res.json();
-    if (!Array.isArray(data) || data.length === 0) {
+    // 1回で返る件数に上限（1,000件）があるので、1,000件ずつ全部もらう
+    const getAll = async (query) => {
+      const all = [];
+      for (let page = 0; page < 100; page++) {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/reservations?${query}&limit=1000&offset=${page * 1000}`, { headers: HEADERS });
+        const rows = await r.json();
+        if (!Array.isArray(rows)) throw new Error('読み込めませんでした');
+        all.push(...rows);
+        if (rows.length < 1000) break;
+      }
+      return all;
+    };
+    const [data, everyCount] = await Promise.all([
+      getAll('count=gte.100&select=id,count,session_id,created_at&order=created_at.desc'),
+      getAll('select=count&order=id'),
+    ]);
+    if (data.length === 0) {
       el.textContent = '100枚以上の申告はありません';
       return;
     }
 
-    // session_idの重複チェック
+    const toJst = (iso) => new Date(new Date(iso).getTime() + 9*60*60*1000).toISOString();
+    const sum = (rows) => rows.reduce((t, r) => t + r.count, 0);
+    const largeSum = sum(data);
+    const allSum = sum(everyCount);
+    const pct = allSum ? (largeSum / allSum * 100).toFixed(1) : '0';
+
+    // 枚数の区分ごと
+    const bands = [
+      { label: '999枚', test: (n) => n === 999 },
+      { label: '500〜998枚', test: (n) => n >= 500 && n < 999 },
+      { label: '300〜499枚', test: (n) => n >= 300 && n < 500 },
+      { label: '100〜299枚', test: (n) => n >= 100 && n < 300 },
+    ].map((b) => { const rows = data.filter((r) => b.test(r.count)); return { ...b, n: rows.length, total: sum(rows) }; });
+
+    // 日ごと（日本時間）
+    const byDay = {};
+    data.forEach((r) => {
+      const d = toJst(r.created_at).slice(0, 10);
+      byDay[d] = byDay[d] || { n: 0, n999: 0, total: 0 };
+      byDay[d].n++; byDay[d].total += r.count; if (r.count === 999) byDay[d].n999++;
+    });
+    const days = Object.keys(byDay).sort().reverse();
+
+    // session_idの重複チェック（全件で数える）
     const sessionCounts = {};
     data.forEach(r => { if (r.session_id) sessionCounts[r.session_id] = (sessionCounts[r.session_id] || 0) + 1; });
+    const dupSessions = Object.values(sessionCounts).filter((n) => n > 1).length;
 
+    const cell = 'padding:4px 10px';
+    const head = 'padding:6px 10px;text-align:left';
     const rows = data.map(r => {
-      const jst = new Date(new Date(r.created_at).getTime() + 9*60*60*1000);
-      const dateStr = jst.toISOString().slice(0, 16).replace('T', ' ');
+      const dateStr = toJst(r.created_at).slice(0, 16).replace('T', ' ');
       const isDup = r.session_id && sessionCounts[r.session_id] > 1;
       const sidDisplay = r.session_id
-        ? `<span style="font-family:monospace;font-size:11px;color:${isDup ? '#e74c3c' : '#888'}">${r.session_id.slice(0, 12)}…${isDup ? ' ⚠️ 重複' : ''}</span>`
+        ? `<span style="font-family:monospace;font-size:11px;color:${isDup ? '#e74c3c' : '#888'}">${r.session_id.slice(0, 12)}…${isDup ? ` ⚠️ 重複${sessionCounts[r.session_id]}回` : ''}</span>`
         : `<span style="color:#bbb;font-size:11px">未記録</span>`;
       return `<tr style="${isDup ? 'background:#fff0f0' : ''}">
-        <td style="padding:4px 10px">${r.count}枚</td>
-        <td style="padding:4px 10px;font-size:12px">${dateStr}</td>
-        <td style="padding:4px 10px">${sidDisplay}</td>
+        <td style="${cell};font-weight:${r.count === 999 ? 'bold' : 'normal'}">${r.count}枚</td>
+        <td style="${cell};font-size:12px">${dateStr}</td>
+        <td style="${cell}">${sidDisplay}</td>
         <td style="padding:4px 6px">
           <button onclick="deleteEntry('${r.id}')" style="background:#e74c3c;color:white;border:none;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:12px">削除</button>
         </td>
@@ -831,17 +867,39 @@ async function loadLargeEntries() {
     }).join('');
 
     el.innerHTML = `
-      <div style="margin-bottom:8px;color:#555">${data.length}件 / 100枚以上の申告一覧</div>
-      <table style="font-size:13px;border-collapse:collapse;background:white;border-radius:6px;overflow:hidden">
-        <tr style="background:#2c3e50;color:white">
-          <th style="padding:6px 10px;text-align:left">枚数</th>
-          <th style="padding:6px 10px;text-align:left">投稿日時（JST）</th>
-          <th style="padding:6px 10px;text-align:left">セッションID（先頭12文字）</th>
-          <th style="padding:6px 10px"></th>
-        </tr>
-        ${rows}
-      </table>
-      <div style="margin-top:8px;font-size:11px;color:#999">⚠️赤は同じセッションIDが複数回 / 「未記録」は新機能導入前の投稿</div>
+      <div style="margin-bottom:10px;font-size:15px;font-weight:bold;color:#2c3e50">
+        100枚以上: <span style="font-size:20px;color:#e74c3c">${data.length.toLocaleString()}件</span>
+        ／ 合計 ${largeSum.toLocaleString()}枚
+      </div>
+      <div style="margin-bottom:12px;color:#555">
+        申告全体 ${everyCount.length.toLocaleString()}件・${allSum.toLocaleString()}枚のうち、100枚以上の分が <b>${pct}%</b>
+        ／ 同じセッションIDから2回以上: ${dupSessions}人
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px;overflow-x:auto">
+        <table style="font-size:13px;border-collapse:collapse;background:white;width:auto;white-space:nowrap">
+          <tr style="background:#2c3e50;color:white"><th style="${head}">枚数</th><th style="${head}">件数</th><th style="${head}">合計</th></tr>
+          ${bands.map((b) => `<tr><td style="${cell}">${b.label}</td><td style="${cell};font-weight:bold">${b.n}件</td><td style="${cell}">${b.total.toLocaleString()}枚</td></tr>`).join('')}
+        </table>
+        <table style="font-size:13px;border-collapse:collapse;background:white;width:auto;white-space:nowrap">
+          <tr style="background:#2c3e50;color:white"><th style="${head}">日付（JST）</th><th style="${head}">件数</th><th style="${head}">うち999枚</th><th style="${head}">合計</th></tr>
+          ${days.map((d) => `<tr><td style="${cell}">${d}</td><td style="${cell};font-weight:bold">${byDay[d].n}件</td><td style="${cell}">${byDay[d].n999}件</td><td style="${cell}">${byDay[d].total.toLocaleString()}枚</td></tr>`).join('')}
+        </table>
+      </div>
+
+      <div style="margin-bottom:6px;color:#555">全${data.length}件（新しい順）</div>
+      <div style="max-height:480px;overflow:auto;border:1px solid #ddd;border-radius:6px">
+        <table style="font-size:13px;border-collapse:collapse;background:white;width:100%;white-space:nowrap">
+          <tr style="background:#2c3e50;color:white;position:sticky;top:0">
+            <th style="${head}">枚数</th>
+            <th style="${head}">投稿日時（JST）</th>
+            <th style="${head}">セッションID（先頭12文字）</th>
+            <th style="padding:6px 10px"></th>
+          </tr>
+          ${rows}
+        </table>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:#999">⚠️赤は同じセッションIDが複数回 / 「未記録」は新機能導入前の投稿 / 一覧は枠の中でスクロールできます</div>
     `;
   } catch(e) {
     el.textContent = '❌ 取得失敗: ' + e.message;
