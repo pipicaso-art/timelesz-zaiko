@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS public.reservations (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
   created_at timestamp with time zone DEFAULT now(),
   count integer NOT NULL,
-  session_id text
+  session_id text,
+  ip_hash text
 );
 
 CREATE TABLE IF NOT EXISTS public.reservations_deleted (
@@ -38,7 +39,8 @@ CREATE TABLE IF NOT EXISTS public.reservations_deleted (
   created_at timestamp with time zone,
   count integer NOT NULL,
   session_id text,
-  deleted_at timestamp with time zone DEFAULT now() NOT NULL
+  deleted_at timestamp with time zone DEFAULT now() NOT NULL,
+  ip_hash text
 );
 
 CREATE TABLE IF NOT EXISTS public.song_stats (
@@ -165,7 +167,8 @@ CREATE OR REPLACE FUNCTION public.keep_deleted_reservation()
  SET search_path TO ''
 AS $function$
 begin
-  insert into public.reservations_deleted select (old).*, now();
+  insert into public.reservations_deleted (id, created_at, count, session_id, ip_hash, deleted_at)
+  values (old.id, old.created_at, old.count, old.session_id, old.ip_hash, now());
   return old;
 end $function$
 ;

@@ -27,11 +27,18 @@ export async function onRequest(context) {
   // POST / DELETE / PATCH はキャッシュしない（書き込み操作）
   if (request.method !== 'GET') {
     const body = request.body ? await request.text() : undefined;
-    const res = await fetch(targetUrl, {
-      method: request.method,
-      headers: forwardHeaders,
-      body,
-    });
+    const send = (b) => fetch(targetUrl, { method: request.method, headers: forwardHeaders, body: b });
+
+    // 予約枚数の申告には、送った人のIPを暗号にした文字列（ip_hash）を添える
+    const withIp = request.method === 'POST' && supabasePath === '/rest/v1/reservations'
+      ? await addIpHash(body, request, context.env)
+      : body;
+    let res = await send(withIp);
+    // データベースに ip_hash の欄がまだ無いときは、添えずに送り直す（申告を失敗させない）
+    if (withIp !== body && res.status === 400) {
+      const text = await res.text();
+      res = /ip_hash/.test(text) ? await send(body) : new Response(text, { status: res.status, headers: res.headers });
+    }
     return new Response(res.body, {
       status: res.status,
       headers: buildResponseHeaders(res),
@@ -84,4 +91,25 @@ function buildResponseHeaders(res) {
   // CORS（同一オリジンなので不要だが念のため）
   h.set('Access-Control-Allow-Origin', '*');
   return h;
+}
+
+// IPアドレスはそのまま残さず、秘密の鍵で暗号にした先頭16文字だけを残す
+// 鍵は Pages の秘密の値 IP_SALT（無ければ ADMIN_PASSWORD）。どちらも無ければ何も添えない
+async function addIpHash(body, request, env) {
+  const ip = request.headers.get('CF-Connecting-IP');
+  const secret = (env && (env.IP_SALT || env.ADMIN_PASSWORD)) || '';
+  let data;
+  try { data = JSON.parse(body); } catch { return body; }
+  const rows = Array.isArray(data) ? data : [data];
+  if (!rows.every((r) => r && typeof r === 'object')) return body;
+  // 送る側が自分で ip_hash を書いてきても使わない
+  rows.forEach((r) => { delete r.ip_hash; });
+  if (ip && secret) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(ip)));
+    const hash = [...sig].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+    rows.forEach((r) => { r.ip_hash = hash; });
+  }
+  return JSON.stringify(Array.isArray(data) ? rows : rows[0]);
 }

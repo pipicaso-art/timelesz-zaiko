@@ -811,8 +811,11 @@ async function loadLargeEntries() {
       }
       return all;
     };
+    // ip_hash の欄がまだ無いデータベースでも動くように、だめなら無しで取り直す
+    const getLarge = () => getAll('count=gte.99&select=id,count,session_id,ip_hash,created_at&order=created_at.desc')
+      .catch(() => getAll('count=gte.99&select=id,count,session_id,created_at&order=created_at.desc'));
     const [data, everyCount] = await Promise.all([
-      getAll('count=gte.99&select=id,count,session_id,created_at&order=created_at.desc'),
+      getLarge(),
       getAll('select=count&order=id'),
     ]);
     if (data.length === 0) {
@@ -848,6 +851,11 @@ async function loadLargeEntries() {
     const sessionCounts = {};
     data.forEach(r => { if (r.session_id) sessionCounts[r.session_id] = (sessionCounts[r.session_id] || 0) + 1; });
     const dupSessions = Object.values(sessionCounts).filter((n) => n > 1).length;
+    // 同じIP（暗号にしたもの）の回数
+    const ipCounts = {};
+    data.forEach(r => { if (r.ip_hash) ipCounts[r.ip_hash] = (ipCounts[r.ip_hash] || 0) + 1; });
+    const dupIps = Object.values(ipCounts).filter((n) => n > 1).length;
+    const ipRecorded = data.filter(r => r.ip_hash).length;
 
     const cell = 'padding:4px 10px';
     const head = 'padding:6px 10px;text-align:left';
@@ -857,10 +865,15 @@ async function loadLargeEntries() {
       const sidDisplay = r.session_id
         ? `<span style="font-family:monospace;font-size:11px;color:${isDup ? '#e74c3c' : '#888'}">${r.session_id.slice(0, 12)}…${isDup ? ` ⚠️ 重複${sessionCounts[r.session_id]}回` : ''}</span>`
         : `<span style="color:#bbb;font-size:11px">未記録</span>`;
-      return `<tr style="${isDup ? 'background:#fff0f0' : ''}">
+      const ipDup = r.ip_hash && ipCounts[r.ip_hash] > 1;
+      const ipDisplay = r.ip_hash
+        ? `<span style="font-family:monospace;font-size:11px;color:${ipDup ? '#e67e22' : '#888'}">${r.ip_hash.slice(0, 8)}${ipDup ? ` ⚠️ 同じIP${ipCounts[r.ip_hash]}回` : ''}</span>`
+        : `<span style="color:#bbb;font-size:11px">未記録</span>`;
+      return `<tr style="${isDup ? 'background:#fff0f0' : ipDup ? 'background:#fff7ec' : ''}">
         <td style="${cell};font-weight:${r.count === 999 ? 'bold' : 'normal'}">${r.count}枚</td>
         <td style="${cell};font-size:12px">${dateStr}</td>
         <td style="${cell}">${sidDisplay}</td>
+        <td style="${cell}">${ipDisplay}</td>
         <td style="padding:4px 6px">
           <button onclick="deleteEntry('${r.id}')" style="background:#e74c3c;color:white;border:none;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:12px">削除</button>
         </td>
@@ -875,6 +888,7 @@ async function loadLargeEntries() {
       <div style="margin-bottom:12px;color:#555">
         申告全体 ${everyCount.length.toLocaleString()}件・${allSum.toLocaleString()}枚のうち、99枚以上の分が <b>${pct}%</b>
         ／ 同じセッションIDから2回以上: ${dupSessions}人
+        ／ 同じIPから2回以上: ${dupIps}か所（IP記録あり ${ipRecorded}件）
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px;overflow-x:auto">
@@ -895,12 +909,13 @@ async function loadLargeEntries() {
             <th style="${head}">枚数</th>
             <th style="${head}">投稿日時（JST）</th>
             <th style="${head}">セッションID（先頭12文字）</th>
+            <th style="${head}">IP（暗号・先頭8文字）</th>
             <th style="padding:6px 10px"></th>
           </tr>
           ${rows}
         </table>
       </div>
-      <div style="margin-top:8px;font-size:11px;color:#999">⚠️赤は同じセッションIDが複数回 / 「未記録」は新機能導入前の投稿 / 一覧は枠の中でスクロールできます</div>
+      <div style="margin-top:8px;font-size:11px;color:#999">⚠️赤は同じセッションIDが複数回 / オレンジは同じIPが複数回（同じWi-Fiや回線の別の人のこともあります） / IPの「未記録」はIP記録を始める前の投稿 / 「未記録」は新機能導入前の投稿 / 一覧は枠の中でスクロールできます</div>
     `;
   } catch(e) {
     el.textContent = '❌ 取得失敗: ' + e.message;
