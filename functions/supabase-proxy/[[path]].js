@@ -9,6 +9,9 @@ const SUPABASE_ANON_KEY = 'sb_publishable_P--sYozZCBfaRs06HPgaQQ_ipkFzEwq';
 const CACHE_TTL = 60; // seconds
 const LONG_CACHE_TTL = 300; // 予約枚数の集計・売上枚数
 const LONG_CACHE_PATHS = ['/rest/v1/reservations', '/rest/v1/song_stats'];
+// 予約枚数の合計・分布のまとめ（小さいので短く。入れた・消したがすぐ反映されるように）
+const SHORT_CACHE_TTL = 10;
+const SHORT_CACHE_PATHS = ['/rest/v1/rpc/reservation_summary'];
 
 export async function onRequest(context) {
   const { request } = context;
@@ -69,7 +72,8 @@ export async function onRequest(context) {
   const supabaseRes = await fetch(targetUrl, { headers: forwardHeaders });
 
   const resHeaders = buildResponseHeaders(supabaseRes);
-  const ttl = LONG_CACHE_PATHS.includes(supabasePath) ? LONG_CACHE_TTL : CACHE_TTL;
+  const ttl = SHORT_CACHE_PATHS.includes(supabasePath) ? SHORT_CACHE_TTL
+    : LONG_CACHE_PATHS.includes(supabasePath) ? LONG_CACHE_TTL : CACHE_TTL;
   resHeaders.set('Cache-Control', `public, max-age=${ttl}`);
   resHeaders.set('X-Cache', 'MISS');
 

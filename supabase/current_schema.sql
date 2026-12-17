@@ -323,3 +323,21 @@ CREATE OR REPLACE VIEW public.admin_deleted_reservations WITH (security_invoker=
   JOIN public.admin_deletions a ON a.id = d.id;
 REVOKE ALL ON public.admin_deleted_reservations FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.admin_deleted_reservations TO anon;
+
+-- 予約枚数の合計と分布のまとめ（2026-12-18 実行）。枚数ごとの件数だけを返し、サイトはこれで合計・分布を出す
+-- 予約枚数の合計と分布を、データベースの中でまとめて数える
+-- 枚数ごとの件数だけを返すので、サイトが受け取る量は数KBで済む
+-- 99枚と、ブロックしたIP（blocked に渡す）の申告は数えない
+create or replace function public.reservation_summary(blocked text[] default '{}')
+returns table(sheets int, n bigint)
+language sql stable
+set search_path = public
+as $$
+  select r.count::int, count(*)::bigint
+  from public.reservations r
+  where r.count <> 99
+    and (r.ip_hash is null or r.ip_hash <> all(blocked))
+  group by r.count
+$$;
+
+grant execute on function public.reservation_summary(text[]) to anon, authenticated;

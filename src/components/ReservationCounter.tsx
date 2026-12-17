@@ -229,6 +229,31 @@ function FumaPixelChar({ scale = 2 }: { scale?: number }) {
   return <svg viewBox={`0 0 ${10 * scale} ${13 * scale}`} width={10 * scale} height={13 * scale}>{rects}</svg>;
 }
 
+// 枚数ごとの件数（[{sheets:4, n:3884}, ...]）。仕組みが無い・失敗したときは null
+async function loadSummary(init: RequestInit): Promise<{ sheets: number; n: number }[] | null> {
+  try {
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/rpc/reservation_summary?blocked=${encodeURIComponent(`{${BLOCKED_IPS.join(',')}}`)}`,
+      { ...init, headers: SUPABASE_HEADERS }
+    );
+    if (!r.ok) return null;
+    const rows = await r.json();
+    if (!Array.isArray(rows)) return null;
+    return rows.map((x: { sheets: number; n: number | string }) => ({ sheets: Number(x.sheets), n: Number(x.n) }));
+  } catch {
+    return null;
+  }
+}
+
+function toDistribution(bucketCounts: number[]): BucketResult[] {
+  const totalEntries = bucketCounts.reduce((s, c) => s + c, 0);
+  return BUCKETS.map((bucket, i) => {
+    const cnt = bucketCounts[i];
+    const pct = totalEntries > 0 ? Math.round((cnt / totalEntries) * 1000) / 10 : 0;
+    return { label: bucket.label, count: cnt, pct };
+  });
+}
+
 // sales（売上枚数）と notes（ご案内）は、予約枚数の分布と一緒に1つの折りたたみに入れる
 export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; notes?: React.ReactNode }) {
   const [total, setTotal] = useState<number>(0);
@@ -279,7 +304,21 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       const top3Data: { count: number }[] = await top3Res.json();
       if (Array.isArray(top3Data)) setTop3(top3Data.map(r => r.count));
 
-      // 分布・合計はバケットごとに集計（件数だけ取得してrow limit回避）
+      // 合計と分布は、データベースで枚数ごとの件数にまとめたもの（reservation_summary）から出す。
+      // 受け取る量が小さいので、キャッシュは10秒（入れた・消したがすぐ反映される）
+      const summary = await loadSummary(noCache);
+      if (summary) {
+        // 合計には999枚も入る。分布には999枚を数えない
+        const sum = summary.reduce((s, r) => s + r.sheets * r.n, 0);
+        const bucketCounts = BUCKETS.map(b => summary
+          .filter(r => r.sheets !== 999 && r.sheets >= b.min && r.sheets <= b.max)
+          .reduce((s, r) => s + r.n, 0));
+        setDistribution(toDistribution(bucketCounts));
+        setTotal(sum);
+        return;
+      }
+
+      // まとめる仕組みがまだ無いとき（SQL実行前）は、これまでのやり方で数える
       const bucketCounts = await Promise.all(BUCKETS.map(async bucket => {
         // 分布には、いたずらの多い999枚も数えない（合計には入る）
         // 件数は content-range で返ってくるので、中身は1件だけ受け取る（通信量を減らす）
@@ -289,16 +328,8 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
         const range = r.headers.get('content-range') || '';
         return parseInt(range.split('/')[1] || '0');
       }));
+      setDistribution(toDistribution(bucketCounts));
 
-      const totalEntries = bucketCounts.reduce((s, c) => s + c, 0);
-      const dist: BucketResult[] = BUCKETS.map((bucket, i) => {
-        const cnt = bucketCounts[i];
-        const pct = totalEntries > 0 ? Math.round((cnt / totalEntries) * 1000) / 10 : 0;
-        return { label: bucket.label, count: cnt, pct };
-      });
-      setDistribution(dist);
-
-      // 合計枚数は全件fetchして合算（分けて取得）
       let page = 0, sum = 0;
       while (true) {
         const r = await fetch(
