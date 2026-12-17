@@ -9,7 +9,10 @@ interface ReservationRow {
 }
 
 // 1回に申告できる上限（Supabaseの reservations_count_check と同じ値にする）
-const MAX_COUNT = 999;
+// 999枚のいたずら入力が多いので99枚までにした（100枚以上の人への案内はXで告知）
+const MAX_COUNT = 99;
+// 1〜3位に使う申告の締め（日本時間12/15 0時より前＝12/14までの分）
+const TOP3_BEFORE = '2026-12-15T00:00:00+09:00';
 
 const BUCKETS = [
   { label: '1000枚以上', min: 1000, max: Infinity },
@@ -253,14 +256,13 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
 
   async function load() {
     try {
-      // top3・合計は count.desc で取得
-      const topRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/reservations?select=id,count&order=count.desc&limit=1000`,
+      // 1〜3位は、999枚のいたずら入力が増える前（12/14まで）の申告から出す
+      const top3Res = await fetch(
+        `${SUPABASE_URL}/rest/v1/reservations?select=count&created_at=lt.${encodeURIComponent(TOP3_BEFORE)}&order=count.desc&limit=3`,
         { headers: SUPABASE_HEADERS }
       );
-      const topData: ReservationRow[] = await topRes.json();
-      if (!Array.isArray(topData)) return;
-      setTop3(topData.slice(0, 3).map(r => r.count));
+      const top3Data: { count: number }[] = await top3Res.json();
+      if (Array.isArray(top3Data)) setTop3(top3Data.map(r => r.count));
 
       // 分布・合計はバケットごとに集計（件数だけ取得してrow limit回避）
       const bucketCounts = await Promise.all(BUCKETS.map(async bucket => {
@@ -299,7 +301,9 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
   async function handleSubmit() {
     const n = parseInt(inputCount);
     if (!n || n < 1 || n > MAX_COUNT) {
-      setError(`1〜${MAX_COUNT}の数字を入力してください`);
+      setError(n > MAX_COUNT
+        ? `1回に入力できるのは${MAX_COUNT}枚までです`
+        : `1〜${MAX_COUNT}の数字を入力してください`);
       return;
     }
     setError('');
