@@ -109,3 +109,23 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* ドット絵くん：左の外から右の外まで歩く。足は2コマで交互 */
+.pixel-walk {
+  animation: pixel-walk 10s linear infinite;
+}
+@keyframes pixel-walk {
+  from { left: 0; transform: translateX(-100%); }
+  to { left: 100%; transform: translateX(0); }
+}
+.pixel-step-a { animation: pixel-step 0.5s steps(1) infinite; }
+.pixel-step-b { animation: pixel-step 0.5s steps(1) infinite reverse; }
+@keyframes pixel-step {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-walk { animation: none; left: 50%; transform: translateX(-50%); }
+  .pixel-step-a, .pixel-step-b { animation: none; }
+  .pixel-step-b { opacity: 0; }
+}

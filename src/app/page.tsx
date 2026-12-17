@@ -6,6 +6,7 @@ import { SalesProgress } from '@/components/SalesProgress';
 import { ReleaseCountdown } from '@/components/ReleaseCountdown';
 import { WelcomeCelebration } from '@/components/WelcomeCelebration';
 import { EditionGuide } from '@/components/EditionGuide';
+import { PixelWalker } from '@/components/PixelWalker';
 export default function HomePage() {
 
   return (
@@ -47,27 +48,36 @@ export default function HomePage() {
         </div>
 
         <div className="card p-4 text-center">
-          <p className="text-gray-600 text-sm mb-3">在庫情報はXでも共有してください！</p>
-          <div className="flex gap-2 justify-center flex-wrap">
-            <a href="/stock/demo"
-              className="btn btn-choice">
-              ✏️ まず練習！
-            </a>
+          {/* ドット絵くんが文字を引き連れて歩き、その下に練習ボタン */}
+          <PixelWalker text="在庫チェッカーの更新を試してみよう！" />
+          <a href="/stock/demo"
+            className="btn btn-choice w-full justify-center">
+            ✏️ まず練習！
+          </a>
+          {/* Xで共有：ボタン2つは下に */}
+          <p className="text-gray-600 text-sm mt-5 pt-4 mb-3 border-t border-gray-200">在庫状況、在庫チェッカーをXにシェア</p>
+          <div className="grid grid-cols-2 gap-2">
             <a href={xPostUrl(`${SHARE_TAGS} ${shareLink()}`)}
               target="_blank" rel="noopener noreferrer"
-              className="btn btn-slate">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              className="btn btn-slate px-2 gap-2 whitespace-nowrap">
+              <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
-              ポスト（リンク付き）
+              <span className="inline-flex items-center gap-1">
+                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-label="リンク">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                と＃付き
+              </span>
             </a>
             <a href={xPostUrl(SHARE_TAGS)}
               target="_blank" rel="noopener noreferrer"
-              className="btn btn-slate">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              className="btn btn-slate px-2 gap-2 whitespace-nowrap">
+              <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
-              ポスト（#のみ）
+              ＃のみ
             </a>
           </div>
         </div>
