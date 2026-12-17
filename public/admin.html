@@ -708,6 +708,8 @@ async function bulkAutoFetch() {
   alert(`完了: ${done}/${targets.length}件取得しました。\n「⚠️ SQL生成」でSupabaseに保存してください。`);
 }
 
+// 申告履歴の期間（時間）。最初の読み込みより前に決めておく
+let ipRangeHours = 24;
 loadStores();
 loadSalesCount();
 loadVisitStats();
@@ -888,7 +890,7 @@ async function loadLargeEntries() {
         <td style="${cell}">${sidDisplay}</td>
         <td style="${cell}">${ipDisplay}</td>
         <td style="padding:4px 6px">
-          <button onclick="deleteEntry('${r.id}')" style="background:#e74c3c;color:white;border:none;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:12px">削除</button>
+          <button data-del-id="${r.id}" onclick="deleteEntry('${r.id}')" style="background:#e74c3c;color:white;border:none;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:12px">削除</button>
         </td>
       </tr>`;
     }).join('');
@@ -936,7 +938,6 @@ async function loadLargeEntries() {
 }
 
 // 申告を枚数に関係なく出す。期間は直近24時間・3日・全部から選ぶ（IPは12/17 13時ごろから記録）
-let ipRangeHours = 24;
 function setIpRange(h) { ipRangeHours = h; loadIpHistory(); }
 async function loadIpHistory() {
   const el = document.getElementById('ipHistory');
@@ -997,7 +998,7 @@ async function loadIpHistory() {
         <td style="${cell};font-size:12px">${toJst(r.created_at)}</td>
         <td style="${cell}">${r.ip_hash ? ipTag(r.ip_hash) : '<span style="color:#bbb;font-size:11px">未記録</span>'}${n > 1 ? ` <span style="color:#555;font-size:11px">同じIP${n}回</span>` : ''}</td>
         <td style="${cell}"><span style="font-family:monospace;font-size:11px;color:#888">${(r.session_id || '').slice(0, 8)}</span></td>
-        <td style="padding:4px 6px"><button onclick="deleteEntry('${r.id}')" style="background:#e74c3c;color:white;border:none;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:12px">削除</button></td>
+        <td style="padding:4px 6px"><button data-del-id="${r.id}" onclick="deleteEntry('${r.id}')" style="background:#e74c3c;color:white;border:none;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:12px">削除</button></td>
       </tr>`;
     }).join('');
 
@@ -1030,12 +1031,25 @@ async function loadIpHistory() {
 
 async function deleteEntry(id) {
   if (!confirm('この申告を削除しますか？')) return;
+  const btns = [...document.querySelectorAll(`button[data-del-id="${id}"]`)];
+  btns.forEach((b) => { b.disabled = true; b.textContent = '削除中…'; });
   const res = await fetch(`${SUPABASE_URL}/rest/v1/reservations?id=eq.${id}`, {
     method: 'DELETE',
     headers: HEADERS
   });
-  if (res.ok) { loadLargeEntries(); loadIpHistory(); }
-  else { alert('削除失敗'); }
+  if (res.ok) {
+    // 一覧から消さずに、「削除した」のグレーにして残す（🔄 更新で一覧から消える）
+    btns.forEach((b) => {
+      b.textContent = '削除した';
+      b.style.background = '#bbb';
+      b.style.cursor = 'default';
+      const tr = b.closest('tr');
+      if (tr) { tr.style.opacity = '0.45'; tr.style.textDecoration = 'line-through'; }
+    });
+  } else {
+    btns.forEach((b) => { b.disabled = false; b.textContent = '削除'; });
+    alert('削除失敗');
+  }
 }
 
 async function loadActionStats() {
