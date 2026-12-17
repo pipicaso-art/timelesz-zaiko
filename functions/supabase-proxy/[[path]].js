@@ -75,8 +75,10 @@ export async function onRequest(context) {
 
   const body = await supabaseRes.text();
 
+  // 件数だけ取るとき（limit=1 と count=exact）、Supabase は「一部だけ返した」206 を返す。
+  // Cloudflare のキャッシュは 206 を残せないので、200 として残す（件数は content-range にそのまま入っている）
   const responseToCache = new Response(body, {
-    status: supabaseRes.status,
+    status: supabaseRes.status === 206 ? 200 : supabaseRes.status,
     headers: resHeaders,
   });
 
