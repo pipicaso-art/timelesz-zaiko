@@ -77,8 +77,8 @@
   <button class="btn-blue" onclick="loadVisitStats()" style="padding:6px 12px;">🔄 更新</button>
 </div>
 
-<!-- 100枚以上の申告 -->
-<h2>🔍 100枚以上の申告（いたずら調査）</h2>
+<!-- 99枚以上の申告（1回99枚までにしたので、上限の99枚も見る） -->
+<h2>🔍 99枚以上の申告（いたずら調査）</h2>
 <div class="add-form" style="align-items:flex-start; gap:16px; flex-direction:column;">
   <div id="largeEntries" style="font-size:13px; color:#666;">読み込み中...</div>
   <button class="btn-blue" onclick="loadLargeEntries()" style="padding:6px 12px;">🔄 更新</button>
@@ -812,11 +812,11 @@ async function loadLargeEntries() {
       return all;
     };
     const [data, everyCount] = await Promise.all([
-      getAll('count=gte.100&select=id,count,session_id,created_at&order=created_at.desc'),
+      getAll('count=gte.99&select=id,count,session_id,created_at&order=created_at.desc'),
       getAll('select=count&order=id'),
     ]);
     if (data.length === 0) {
-      el.textContent = '100枚以上の申告はありません';
+      el.textContent = '99枚以上の申告はありません';
       return;
     }
 
@@ -832,14 +832,15 @@ async function loadLargeEntries() {
       { label: '500〜998枚', test: (n) => n >= 500 && n < 999 },
       { label: '300〜499枚', test: (n) => n >= 300 && n < 500 },
       { label: '100〜299枚', test: (n) => n >= 100 && n < 300 },
+      { label: '99枚', test: (n) => n === 99 },
     ].map((b) => { const rows = data.filter((r) => b.test(r.count)); return { ...b, n: rows.length, total: sum(rows) }; });
 
     // 日ごと（日本時間）
     const byDay = {};
     data.forEach((r) => {
       const d = toJst(r.created_at).slice(0, 10);
-      byDay[d] = byDay[d] || { n: 0, n999: 0, total: 0 };
-      byDay[d].n++; byDay[d].total += r.count; if (r.count === 999) byDay[d].n999++;
+      byDay[d] = byDay[d] || { n: 0, n999: 0, n99: 0, total: 0 };
+      byDay[d].n++; byDay[d].total += r.count; if (r.count === 999) byDay[d].n999++; if (r.count === 99) byDay[d].n99++;
     });
     const days = Object.keys(byDay).sort().reverse();
 
@@ -868,11 +869,11 @@ async function loadLargeEntries() {
 
     el.innerHTML = `
       <div style="margin-bottom:10px;font-size:15px;font-weight:bold;color:#2c3e50">
-        100枚以上: <span style="font-size:20px;color:#e74c3c">${data.length.toLocaleString()}件</span>
+        99枚以上: <span style="font-size:20px;color:#e74c3c">${data.length.toLocaleString()}件</span>
         ／ 合計 ${largeSum.toLocaleString()}枚
       </div>
       <div style="margin-bottom:12px;color:#555">
-        申告全体 ${everyCount.length.toLocaleString()}件・${allSum.toLocaleString()}枚のうち、100枚以上の分が <b>${pct}%</b>
+        申告全体 ${everyCount.length.toLocaleString()}件・${allSum.toLocaleString()}枚のうち、99枚以上の分が <b>${pct}%</b>
         ／ 同じセッションIDから2回以上: ${dupSessions}人
       </div>
 
@@ -882,8 +883,8 @@ async function loadLargeEntries() {
           ${bands.map((b) => `<tr><td style="${cell}">${b.label}</td><td style="${cell};font-weight:bold">${b.n}件</td><td style="${cell}">${b.total.toLocaleString()}枚</td></tr>`).join('')}
         </table>
         <table style="font-size:13px;border-collapse:collapse;background:white;width:auto;white-space:nowrap">
-          <tr style="background:#2c3e50;color:white"><th style="${head}">日付（JST）</th><th style="${head}">件数</th><th style="${head}">うち999枚</th><th style="${head}">合計</th></tr>
-          ${days.map((d) => `<tr><td style="${cell}">${d}</td><td style="${cell};font-weight:bold">${byDay[d].n}件</td><td style="${cell}">${byDay[d].n999}件</td><td style="${cell}">${byDay[d].total.toLocaleString()}枚</td></tr>`).join('')}
+          <tr style="background:#2c3e50;color:white"><th style="${head}">日付（JST）</th><th style="${head}">件数</th><th style="${head}">うち999枚</th><th style="${head}">うち99枚</th><th style="${head}">合計</th></tr>
+          ${days.map((d) => `<tr><td style="${cell}">${d}</td><td style="${cell};font-weight:bold">${byDay[d].n}件</td><td style="${cell}">${byDay[d].n999}件</td><td style="${cell}">${byDay[d].n99}件</td><td style="${cell}">${byDay[d].total.toLocaleString()}枚</td></tr>`).join('')}
         </table>
       </div>
 
