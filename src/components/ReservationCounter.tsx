@@ -17,6 +17,7 @@ const TOP3_BEFORE = '2026-12-15T00:00:00+09:00';
 // 何度も入力をくり返したIP（暗号にしたもの）。ここにある人の申告は、何枚でも合計・分布に数えない
 const BLOCKED_IPS = [
   'ed07a0a304e3ef2b', // 12/17 13時台に99枚を11回
+  'c655898e587ba539', // 12/17 13:33に99枚、1分後に50枚
 ];
 const SKIP_COUNT = `count=neq.${MAX_COUNT}`
   + (BLOCKED_IPS.length ? `&or=(ip_hash.is.null,ip_hash.not.in.(${BLOCKED_IPS.join(',')}))` : '');
