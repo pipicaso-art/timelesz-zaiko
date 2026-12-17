@@ -774,7 +774,7 @@ async function loadVisitStats() {
   el.textContent = '読み込み中...';
   try {
     // 累計
-    const totalRes = await fetch(`${SUPABASE_URL}/rest/v1/visits?select=id`, {
+    const totalRes = await fetch(`${SUPABASE_URL}/rest/v1/visits?select=id&limit=1`, {
       headers: { ...HEADERS, 'Prefer': 'count=exact' }
     });
     const totalRange = totalRes.headers.get('content-range') || '';
@@ -1199,7 +1199,7 @@ async function loadDistribution() {
 
     // バケット別件数（count=exactで行数上限なし）
     const bucketCounts = await Promise.all(BUCKETS.map(async b => {
-      let url = `${SUPABASE_URL}/rest/v1/reservations?select=id&count=gte.${b.min}`;
+      let url = `${SUPABASE_URL}/rest/v1/reservations?select=id&count=gte.${b.min}&limit=1`;
       if (b.max !== null) url += `&count=lte.${b.max}`;
       const r = await fetch(url, { headers: { ...HEADERS, 'Prefer': 'count=exact' } });
       const range = r.headers.get('content-range') || '';

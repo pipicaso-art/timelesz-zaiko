@@ -267,7 +267,9 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
     load();
   }, []);
 
-  async function load() {
+  // fresh=true（申告・取り消しの直後）は、キャッシュの古い数字を使わず最新を取り直す
+  async function load(fresh = false) {
+    const noCache: RequestInit = fresh ? { cache: 'reload' } : {};
     try {
       // 1〜3位は、999枚のいたずら入力が増える前（12/14まで）の申告から出す
       const top3Res = await fetch(
@@ -280,9 +282,10 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       // 分布・合計はバケットごとに集計（件数だけ取得してrow limit回避）
       const bucketCounts = await Promise.all(BUCKETS.map(async bucket => {
         // 分布には、いたずらの多い999枚も数えない（合計には入る）
-        let url = `${SUPABASE_URL}/rest/v1/reservations?select=id&${SKIP_COUNT}&count=neq.999&count=gte.${bucket.min}`;
+        // 件数は content-range で返ってくるので、中身は1件だけ受け取る（通信量を減らす）
+        let url = `${SUPABASE_URL}/rest/v1/reservations?select=id&${SKIP_COUNT}&count=neq.999&count=gte.${bucket.min}&limit=1`;
         if (bucket.max !== Infinity) url += `&count=lte.${bucket.max}`;
-        const r = await fetch(url, { headers: { ...SUPABASE_HEADERS, Prefer: 'count=exact' } });
+        const r = await fetch(url, { ...noCache, headers: { ...SUPABASE_HEADERS, Prefer: 'count=exact' } });
         const range = r.headers.get('content-range') || '';
         return parseInt(range.split('/')[1] || '0');
       }));
@@ -300,7 +303,7 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       while (true) {
         const r = await fetch(
           `${SUPABASE_URL}/rest/v1/reservations?select=count&${SKIP_COUNT}&order=id&limit=1000&offset=${page * 1000}`,
-          { headers: SUPABASE_HEADERS }
+          { ...noCache, headers: SUPABASE_HEADERS }
         );
         const rows: ReservationRow[] = await r.json();
         if (!Array.isArray(rows) || rows.length === 0) break;
@@ -350,7 +353,7 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       setShowCelebration(true);
       if (celebrationTimer.current) clearTimeout(celebrationTimer.current);
       celebrationTimer.current = setTimeout(() => setShowCelebration(false), 2800);
-      await load();
+      await load(true);
     } catch {
       setError('送信に失敗しました');
     }
@@ -393,7 +396,7 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
         headers: { ...SUPABASE_HEADERS, Prefer: 'return=minimal' },
         body: JSON.stringify({ action: 'delete' }),
       }).catch(() => {});
-      await load();
+      await load(true);
     } catch {
       setError('削除に失敗しました');
     }

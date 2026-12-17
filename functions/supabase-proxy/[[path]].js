@@ -1,11 +1,14 @@
 /**
  * Cloudflare Pages Function - Supabase キャッシュプロキシ
  * GET リクエストを 60 秒キャッシュして Supabase エグレスを削減
+ * 予約枚数の集計（reservations）と売上枚数（song_stats）は、変わっても急ぎではないので 5 分
  */
 
 const SUPABASE_URL = 'https://mxplxvthjtxbxehigpki.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_P--sYozZCBfaRs06HPgaQQ_ipkFzEwq';
 const CACHE_TTL = 60; // seconds
+const LONG_CACHE_TTL = 300; // 予約枚数の集計・売上枚数
+const LONG_CACHE_PATHS = ['/rest/v1/reservations', '/rest/v1/song_stats'];
 
 export async function onRequest(context) {
   const { request } = context;
@@ -66,7 +69,8 @@ export async function onRequest(context) {
   const supabaseRes = await fetch(targetUrl, { headers: forwardHeaders });
 
   const resHeaders = buildResponseHeaders(supabaseRes);
-  resHeaders.set('Cache-Control', `public, max-age=${CACHE_TTL}`);
+  const ttl = LONG_CACHE_PATHS.includes(supabasePath) ? LONG_CACHE_TTL : CACHE_TTL;
+  resHeaders.set('Cache-Control', `public, max-age=${ttl}`);
   resHeaders.set('X-Cache', 'MISS');
 
   const body = await supabaseRes.text();
@@ -76,8 +80,8 @@ export async function onRequest(context) {
     headers: resHeaders,
   });
 
-  // 非同期でキャッシュに保存（レスポンスは先に返す）
-  context.waitUntil(cache.put(cacheRequest, responseToCache.clone()));
+  // 非同期でキャッシュに保存（レスポンスは先に返す）。エラーは残さない（止まっていたのが戻ったらすぐ出るように）
+  if (supabaseRes.ok) context.waitUntil(cache.put(cacheRequest, responseToCache.clone()));
 
   return responseToCache;
 }
