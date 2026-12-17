@@ -84,6 +84,13 @@
   <button class="btn-blue" onclick="loadLargeEntries()" style="padding:6px 12px;">🔄 更新</button>
 </div>
 
+<!-- IP付きの申告履歴（IP記録を始めた12/17以降の、全部の枚数） -->
+<h2>🕵️ 申告の履歴（IP付き）</h2>
+<div class="add-form" style="align-items:flex-start; gap:16px; flex-direction:column;">
+  <div id="ipHistory" style="font-size:13px; color:#666;">読み込み中...</div>
+  <button class="btn-blue" onclick="loadIpHistory()" style="padding:6px 12px;">🔄 更新</button>
+</div>
+
 <!-- 削除と入れ直し -->
 <h2>🗑️ 削除された申告（入れ直しの確認）</h2>
 <div class="add-form" style="align-items:flex-start; gap:16px; flex-direction:column;">
@@ -701,6 +708,7 @@ loadSalesCount();
 loadVisitStats();
 loadActionStats();
 loadLargeEntries();
+loadIpHistory();
 loadDistribution();
 loadDeletionCheck();
 
@@ -922,13 +930,95 @@ async function loadLargeEntries() {
   }
 }
 
+// IPを記録し始めてからの申告を、枚数に関係なく全部出す
+async function loadIpHistory() {
+  const el = document.getElementById('ipHistory');
+  el.textContent = '読み込み中...';
+  try {
+    const all = [];
+    for (let page = 0; page < 100; page++) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/reservations?select=id,count,session_id,ip_hash,created_at&ip_hash=not.is.null&order=created_at.desc&limit=1000&offset=${page * 1000}`, { headers: HEADERS });
+      const rows = await r.json();
+      if (!Array.isArray(rows)) throw new Error('読み込めませんでした');
+      all.push(...rows);
+      if (rows.length < 1000) break;
+    }
+    if (all.length === 0) { el.textContent = 'IP付きの申告はまだありません'; return; }
+
+    const toJst = (iso) => new Date(new Date(iso).getTime() + 9*60*60*1000).toISOString().slice(5, 16).replace('T', ' ');
+    const total = all.reduce((t, r) => t + r.count, 0);
+
+    // IPごとにまとめる
+    const byIp = {};
+    all.forEach((r) => {
+      const g = byIp[r.ip_hash] = byIp[r.ip_hash] || { n: 0, total: 0, counts: {}, sessions: new Set(), first: r.created_at, last: r.created_at };
+      g.n++; g.total += r.count; g.counts[r.count] = (g.counts[r.count] || 0) + 1;
+      if (r.session_id) g.sessions.add(r.session_id);
+      if (r.created_at < g.first) g.first = r.created_at;
+      if (r.created_at > g.last) g.last = r.created_at;
+    });
+    const ips = Object.entries(byIp).sort((a, b) => b[1].n - a[1].n || b[1].total - a[1].total);
+    const multi = ips.filter(([, g]) => g.n > 1);
+
+    const cell = 'padding:4px 10px';
+    const head = 'padding:6px 10px;text-align:left';
+    const ipTag = (h) => `<span style="font-family:monospace;font-size:11px">${h.slice(0, 8)}</span>`;
+    const breakdown = (counts) => Object.entries(counts).sort((a, b) => b[0] - a[0]).map(([c, n]) => `${c}枚×${n}`).join('、');
+
+    const ipRows = (multi.length ? multi : ips.slice(0, 10)).map(([h, g]) => `<tr style="${g.n > 1 ? 'background:#fff7ec' : ''}">
+        <td style="${cell}">${ipTag(h)}</td>
+        <td style="${cell};font-weight:bold">${g.n}回</td>
+        <td style="${cell}">${g.total.toLocaleString()}枚</td>
+        <td style="${cell};white-space:normal;min-width:120px">${breakdown(g.counts)}</td>
+        <td style="${cell}">${g.sessions.size}</td>
+        <td style="${cell};font-size:12px">${toJst(g.first)}〜${toJst(g.last).slice(6)}</td>
+      </tr>`).join('');
+
+    const listRows = all.map((r) => {
+      const n = byIp[r.ip_hash].n;
+      return `<tr style="${n > 1 ? 'background:#fff7ec' : ''}">
+        <td style="${cell};font-weight:${r.count === 99 ? 'bold' : 'normal'}">${r.count}枚</td>
+        <td style="${cell};font-size:12px">${toJst(r.created_at)}</td>
+        <td style="${cell}">${ipTag(r.ip_hash)}${n > 1 ? ` <span style="color:#e67e22;font-size:11px">⚠️ 同じIP${n}回</span>` : ''}</td>
+        <td style="${cell}"><span style="font-family:monospace;font-size:11px;color:#888">${(r.session_id || '').slice(0, 8)}</span></td>
+        <td style="padding:4px 6px"><button onclick="deleteEntry('${r.id}')" style="background:#e74c3c;color:white;border:none;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:12px">削除</button></td>
+      </tr>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div style="margin-bottom:10px;font-size:15px;font-weight:bold;color:#2c3e50">
+        IP付き: ${all.length.toLocaleString()}件 ／ 合計 ${total.toLocaleString()}枚 ／ IPの数 ${ips.length.toLocaleString()}
+      </div>
+      <div style="margin-bottom:6px;color:#555">${multi.length ? `同じIPから2回以上: <b>${multi.length}か所</b>（回数の多い順）` : '同じIPから2回以上はまだありません（新しい10か所）'}</div>
+      <div style="overflow-x:auto;margin-bottom:14px">
+        <table style="font-size:13px;border-collapse:collapse;background:white;white-space:nowrap">
+          <tr style="background:#2c3e50;color:white"><th style="${head}">IP（暗号）</th><th style="${head}">回数</th><th style="${head}">合計</th><th style="${head}">内訳</th><th style="${head}">セッション数</th><th style="${head}">期間（JST）</th></tr>
+          ${ipRows}
+        </table>
+      </div>
+      <div style="margin-bottom:6px;color:#555">全${all.length}件（新しい順）</div>
+      <div style="max-height:480px;overflow:auto;border:1px solid #ddd;border-radius:6px">
+        <table style="font-size:13px;border-collapse:collapse;background:white;width:100%;white-space:nowrap">
+          <tr style="background:#2c3e50;color:white;position:sticky;top:0">
+            <th style="${head}">枚数</th><th style="${head}">日時（JST）</th><th style="${head}">IP（暗号）</th><th style="${head}">セッション</th><th style="padding:6px 10px"></th>
+          </tr>
+          ${listRows}
+        </table>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:#999">オレンジは同じIPが複数回（同じWi-Fiや回線の別の人のこともあります） / セッション数が多いのに同じIP＝タブを開き直して何度も入れている可能性 / 削除済みの申告はここには出ません</div>
+    `;
+  } catch(e) {
+    el.textContent = '❌ 取得失敗: ' + e.message;
+  }
+}
+
 async function deleteEntry(id) {
   if (!confirm('この申告を削除しますか？')) return;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/reservations?id=eq.${id}`, {
     method: 'DELETE',
     headers: HEADERS
   });
-  if (res.ok) { loadLargeEntries(); }
+  if (res.ok) { loadLargeEntries(); loadIpHistory(); }
   else { alert('削除失敗'); }
 }
 
