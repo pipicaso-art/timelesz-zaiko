@@ -13,8 +13,13 @@ interface ReservationRow {
 const MAX_COUNT = 99;
 // 1〜3位に使う申告の締め（日本時間12/15 0時より前＝12/14までの分）
 const TOP3_BEFORE = '2026-12-15T00:00:00+09:00';
-// 上限いっぱいの99枚は、いたずらが多いので合計・分布に数えない（申告は残る。管理ページでは見える）
-const SKIP_COUNT = `count=neq.${MAX_COUNT}`;
+// 上限いっぱいの99枚と、ブロックしたIPの申告は、合計・分布に数えない（申告は残る。管理ページでは見える）
+// 何度も入力をくり返したIP（暗号にしたもの）。ここにある人の申告は、何枚でも合計・分布に数えない
+const BLOCKED_IPS = [
+  'ed07a0a304e3ef2b', // 12/17 13時台に99枚を11回
+];
+const SKIP_COUNT = `count=neq.${MAX_COUNT}`
+  + (BLOCKED_IPS.length ? `&or=(ip_hash.is.null,ip_hash.not.in.(${BLOCKED_IPS.join(',')}))` : '');
 
 const BUCKETS = [
   { label: '1000枚以上', min: 1000, max: Infinity },
