@@ -112,7 +112,11 @@ body {
 
 /* ドット絵くん：左の外から右の外まで歩く。足は2コマで交互 */
 .pixel-walk {
-  animation: pixel-walk 10s linear infinite;
+  animation: pixel-walk 18s linear infinite;
+}
+/* 画面が広いと歩く距離が長くなるので、その分ゆっくりにする */
+@media (min-width: 640px) {
+  .pixel-walk { animation-duration: 30s; }
 }
 @keyframes pixel-walk {
   from { left: 0; transform: translateX(-100%); }
