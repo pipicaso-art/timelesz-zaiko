@@ -301,3 +301,21 @@ GRANT USAGE ON SEQUENCE public.song_stats_id_seq TO anon;
 GRANT SELECT ON SEQUENCE public.song_stats_id_seq TO authenticated;
 GRANT UPDATE ON SEQUENCE public.song_stats_id_seq TO authenticated;
 GRANT USAGE ON SEQUENCE public.song_stats_id_seq TO authenticated;
+
+-- 管理ページで削除した申告の記録（2026-12-17 追加）
+CREATE TABLE IF NOT EXISTS public.admin_deletions (
+  id uuid PRIMARY KEY,
+  deleted_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.admin_deletions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "anon insert admin_deletions" ON public.admin_deletions;
+CREATE POLICY "anon insert admin_deletions" ON public.admin_deletions FOR INSERT TO anon WITH CHECK (true);
+REVOKE ALL ON public.admin_deletions FROM PUBLIC, anon, authenticated;
+GRANT INSERT ON public.admin_deletions TO anon;
+
+CREATE OR REPLACE VIEW public.admin_deleted_reservations WITH (security_invoker=false) AS
+  SELECT d.id, d.count, d.session_id, d.ip_hash, d.created_at, d.deleted_at
+  FROM public.reservations_deleted d
+  JOIN public.admin_deletions a ON a.id = d.id;
+REVOKE ALL ON public.admin_deleted_reservations FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.admin_deleted_reservations TO anon;
