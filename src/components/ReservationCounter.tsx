@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
+import blockedIps from '../../public/blocked-ips.json';
 
 interface ReservationRow {
   id: string;
@@ -15,9 +16,8 @@ const MAX_COUNT = 99;
 const TOP3_BEFORE = '2026-12-15T00:00:00+09:00';
 // 上限いっぱいの99枚と、ブロックしたIPの申告は、合計・分布に数えない（申告は残る。管理ページでは見える）
 // 何度も入力をくり返したIP（暗号にしたもの）。ここにある人の申告は、何枚でも合計・分布に数えない
-const BLOCKED_IPS = [
-  'ed07a0a304e3ef2b', // 12/17 13時台に99枚を11回
-];
+// リストは public/blocked-ips.json（管理ページの「ブロック中」の印も同じファイルを見る）
+const BLOCKED_IPS: string[] = blockedIps.ips.map(x => x.ip);
 const SKIP_COUNT = `count=neq.${MAX_COUNT}`
   + (BLOCKED_IPS.length ? `&or=(ip_hash.is.null,ip_hash.not.in.(${BLOCKED_IPS.join(',')}))` : '');
 

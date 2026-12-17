@@ -710,6 +710,10 @@ async function bulkAutoFetch() {
 
 // 申告履歴の期間（時間）。最初の読み込みより前に決めておく
 let ipRangeHours = 24;
+// ブロック中のIP（サイトの集計と同じ public/blocked-ips.json）
+const blockedReady = fetch('/blocked-ips.json', { cache: 'no-store' })
+  .then((r) => r.json()).then((j) => new Set((j.ips || []).map((x) => x.ip))).catch(() => new Set());
+const blockBadge = '<span style="display:inline-block;margin-left:4px;background:#2c3e50;color:white;border-radius:3px;padding:0 5px;font-size:10px;font-weight:bold">🚫ブロック中</span>';
 loadStores();
 loadSalesCount();
 loadVisitStats();
@@ -875,6 +879,7 @@ async function loadLargeEntries() {
 
     const cell = 'padding:4px 10px';
     const head = 'padding:6px 10px;text-align:left';
+    const blocked = await blockedReady;
     const listData = [...data, ...deletedLarge].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
     const rows = listData.map(r => {
       const dateStr = toJst(r.created_at).slice(0, 16).replace('T', ' ');
@@ -884,7 +889,7 @@ async function loadLargeEntries() {
         : `<span style="color:#bbb;font-size:11px">未記録</span>`;
       const ipDup = r.ip_hash && ipCounts[r.ip_hash] > 1;
       const ipDisplay = r.ip_hash
-        ? `<span style="font-family:monospace;font-size:11px;color:${ipDup ? '#e67e22' : '#888'}">${r.ip_hash.slice(0, 8)}${ipDup ? ` ⚠️ 同じIP${ipCounts[r.ip_hash]}回` : ''}</span>`
+        ? `<span style="font-family:monospace;font-size:11px;color:${ipDup ? '#e67e22' : '#888'}">${r.ip_hash.slice(0, 8)}${ipDup ? ` ⚠️ 同じIP${ipCounts[r.ip_hash]}回` : ''}</span>${blocked.has(r.ip_hash) ? blockBadge : ''}`
         : `<span style="color:#bbb;font-size:11px">未記録</span>`;
       return `<tr style="${r._deleted ? deletedRowStyle : isDup ? 'background:#fff0f0' : ipDup ? 'background:#fff7ec' : ''}">
         <td style="${cell};font-weight:${r.count === 999 ? 'bold' : 'normal'}">${r.count}枚</td>
@@ -982,9 +987,10 @@ async function loadIpHistory() {
 
     const cell = 'padding:4px 10px';
     const head = 'padding:6px 10px;text-align:left';
-    const ipTag = (h) => ipColor[h]
+    const blocked = await blockedReady;
+    const ipTag = (h) => (ipColor[h]
       ? `<span style="font-family:monospace;font-size:11px;font-weight:bold;background:${ipColor[h]};border:1px solid rgba(0,0,0,.15);border-radius:4px;padding:1px 5px">${h.slice(0, 8)}</span>`
-      : `<span style="font-family:monospace;font-size:11px">${h.slice(0, 8)}</span>`;
+      : `<span style="font-family:monospace;font-size:11px">${h.slice(0, 8)}</span>`) + (blocked.has(h) ? blockBadge : '');
     const breakdown = (counts) => Object.entries(counts).sort((a, b) => b[0] - a[0]).map(([c, n]) => `${c}枚×${n}`).join('、');
 
     const ipRows = (multi.length ? multi : ips.slice(0, 10)).map(([h, g]) => `<tr style="${ipColor[h] ? `background:${ipColor[h]}` : ''}">
@@ -1028,7 +1034,7 @@ async function loadIpHistory() {
           ${listRows}
         </table>
       </div>
-      <div style="margin-top:8px;font-size:11px;color:#999">色付きの行は同じIPが複数回。同じ色＝同じIP（同じWi-Fiや回線の別の人のこともあります） / セッション数が多いのに同じIP＝タブを開き直して何度も入れている可能性 / IPの「未記録」は12/17 13時ごろより前の申告 / 薄い行＝管理ページで削除した申告（IPのまとめの回数には入る） / 99枚は合計に入らないので「カウントなし」</div>
+      <div style="margin-top:8px;font-size:11px;color:#999">色付きの行は同じIPが複数回。同じ色＝同じIP（同じWi-Fiや回線の別の人のこともあります） / セッション数が多いのに同じIP＝タブを開き直して何度も入れている可能性 / IPの「未記録」は12/17 13時ごろより前の申告 / 🚫ブロック中＝そのIPの申告は何枚でも合計・分布に入らない / 薄い行＝管理ページで削除した申告（IPのまとめの回数には入る） / 99枚は合計に入らないので「カウントなし」</div>
     `;
   } catch(e) {
     el.textContent = '❌ 取得失敗: ' + e.message;
