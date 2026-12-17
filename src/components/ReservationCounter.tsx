@@ -13,6 +13,8 @@ interface ReservationRow {
 const MAX_COUNT = 99;
 // 1〜3位に使う申告の締め（日本時間12/15 0時より前＝12/14までの分）
 const TOP3_BEFORE = '2026-12-15T00:00:00+09:00';
+// 上限いっぱいの99枚は、いたずらが多いので合計・分布に数えない（申告は残る。管理ページでは見える）
+const SKIP_COUNT = `count=neq.${MAX_COUNT}`;
 
 const BUCKETS = [
   { label: '1000枚以上', min: 1000, max: Infinity },
@@ -266,7 +268,7 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
 
       // 分布・合計はバケットごとに集計（件数だけ取得してrow limit回避）
       const bucketCounts = await Promise.all(BUCKETS.map(async bucket => {
-        let url = `${SUPABASE_URL}/rest/v1/reservations?select=id&count=gte.${bucket.min}`;
+        let url = `${SUPABASE_URL}/rest/v1/reservations?select=id&${SKIP_COUNT}&count=gte.${bucket.min}`;
         if (bucket.max !== Infinity) url += `&count=lte.${bucket.max}`;
         const r = await fetch(url, { headers: { ...SUPABASE_HEADERS, Prefer: 'count=exact' } });
         const range = r.headers.get('content-range') || '';
@@ -285,7 +287,7 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       let page = 0, sum = 0;
       while (true) {
         const r = await fetch(
-          `${SUPABASE_URL}/rest/v1/reservations?select=count&limit=1000&offset=${page * 1000}`,
+          `${SUPABASE_URL}/rest/v1/reservations?select=count&${SKIP_COUNT}&order=id&limit=1000&offset=${page * 1000}`,
           { headers: SUPABASE_HEADERS }
         );
         const rows: ReservationRow[] = await r.json();
