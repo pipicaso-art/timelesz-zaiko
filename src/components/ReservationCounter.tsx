@@ -247,6 +247,12 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
 
   useEffect(() => {
     // セッションID生成（ブラウザセッション中は同じIDを使い回す）
+    // 端末のしるし：タブを開き直しても変わらないように localStorage に残す（同じ人のくり返し入力を見分けるため）
+    try {
+      if (!localStorage.getItem('rsv_device_id')) {
+        localStorage.setItem('rsv_device_id', Math.random().toString(36).slice(2) + Date.now().toString(36));
+      }
+    } catch {}
     if (!sessionStorage.getItem('rsv_session_id')) {
       sessionStorage.setItem('rsv_session_id', Math.random().toString(36).slice(2) + Date.now().toString(36));
     }
@@ -318,10 +324,12 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
     setLoading(true);
     try {
       const sessionId = sessionStorage.getItem('rsv_session_id') ?? undefined;
+      let deviceId: string | undefined;
+      try { deviceId = localStorage.getItem('rsv_device_id') ?? undefined; } catch {}
       const res = await fetch(`${SUPABASE_URL}/rest/v1/reservations`, {
         method: 'POST',
         headers: { ...SUPABASE_HEADERS, Prefer: 'return=representation' },
-        body: JSON.stringify({ count: n, session_id: sessionId }),
+        body: JSON.stringify({ count: n, session_id: sessionId, device_id: deviceId }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();

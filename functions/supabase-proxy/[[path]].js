@@ -29,15 +29,17 @@ export async function onRequest(context) {
     const body = request.body ? await request.text() : undefined;
     const send = (b) => fetch(targetUrl, { method: request.method, headers: forwardHeaders, body: b });
 
-    // 予約枚数の申告には、送った人のIPを暗号にした文字列（ip_hash）を添える
+    // 予約枚数の申告には、送った人のIPと端末の特徴を暗号にした文字列（ip_hash・fp_hash）を添える
     const withIp = request.method === 'POST' && supabasePath === '/rest/v1/reservations'
       ? await addIpHash(body, request, context.env)
       : body;
     let res = await send(withIp);
-    // データベースに ip_hash の欄がまだ無いときは、添えずに送り直す（申告を失敗させない）
+    // データベースに欄がまだ無いときは、足した分を外して送り直す（申告を失敗させない）
     if (withIp !== body && res.status === 400) {
       const text = await res.text();
-      res = /ip_hash/.test(text) ? await send(body) : new Response(text, { status: res.status, headers: res.headers });
+      res = /ip_hash|fp_hash|device_id/.test(text)
+        ? await send(stripExtra(body))
+        : new Response(text, { status: res.status, headers: res.headers });
     }
     return new Response(res.body, {
       status: res.status,
@@ -102,14 +104,39 @@ async function addIpHash(body, request, env) {
   try { data = JSON.parse(body); } catch { return body; }
   const rows = Array.isArray(data) ? data : [data];
   if (!rows.every((r) => r && typeof r === 'object')) return body;
-  // 送る側が自分で ip_hash を書いてきても使わない
-  rows.forEach((r) => { delete r.ip_hash; });
-  if (ip && secret) {
+  // 送る側が自分で書いてきても使わない
+  rows.forEach((r) => { delete r.ip_hash; delete r.fp_hash; });
+  // 端末のしるしは、長すぎる・変な文字のものは捨てる
+  rows.forEach((r) => { if (r.device_id != null && !/^[a-z0-9]{6,40}$/.test(String(r.device_id))) delete r.device_id; });
+  if (secret) {
     const enc = new TextEncoder();
     const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(ip)));
-    const hash = [...sig].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
-    rows.forEach((r) => { r.ip_hash = hash; });
+    const hmac16 = async (text) => {
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(text)));
+      return [...sig].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+    };
+    const ipHash = ip ? await hmac16(ip) : null;
+    // 端末の特徴：ブラウザ・機種（User-Agent）、言語、通信会社（ASN）、通信の方式。IPが変わっても同じ端末なら同じになりやすい
+    const cf = request.cf || {};
+    const fp = [
+      request.headers.get('User-Agent') || '',
+      request.headers.get('Accept-Language') || '',
+      cf.asn || '',
+      cf.tlsCipher || '',
+      cf.tlsVersion || '',
+    ].join('|');
+    const fpHash = await hmac16('fp:' + fp);
+    rows.forEach((r) => { if (ipHash) r.ip_hash = ipHash; r.fp_hash = fpHash; });
   }
   return JSON.stringify(Array.isArray(data) ? rows : rows[0]);
+}
+
+// 申告から、足した欄（ip_hash・fp_hash・device_id）を外す
+function stripExtra(body) {
+  try {
+    const data = JSON.parse(body);
+    const rows = Array.isArray(data) ? data : [data];
+    rows.forEach((r) => { if (r && typeof r === 'object') { delete r.ip_hash; delete r.fp_hash; delete r.device_id; } });
+    return JSON.stringify(Array.isArray(data) ? rows : rows[0]);
+  } catch { return body; }
 }

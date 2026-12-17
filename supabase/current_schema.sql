@@ -31,7 +31,9 @@ CREATE TABLE IF NOT EXISTS public.reservations (
   created_at timestamp with time zone DEFAULT now(),
   count integer NOT NULL,
   session_id text,
-  ip_hash text
+  ip_hash text,
+  device_id text,
+  fp_hash text
 );
 
 CREATE TABLE IF NOT EXISTS public.reservations_deleted (
@@ -40,7 +42,9 @@ CREATE TABLE IF NOT EXISTS public.reservations_deleted (
   count integer NOT NULL,
   session_id text,
   deleted_at timestamp with time zone DEFAULT now() NOT NULL,
-  ip_hash text
+  ip_hash text,
+  device_id text,
+  fp_hash text
 );
 
 CREATE TABLE IF NOT EXISTS public.song_stats (
@@ -167,8 +171,8 @@ CREATE OR REPLACE FUNCTION public.keep_deleted_reservation()
  SET search_path TO ''
 AS $function$
 begin
-  insert into public.reservations_deleted (id, created_at, count, session_id, ip_hash, deleted_at)
-  values (old.id, old.created_at, old.count, old.session_id, old.ip_hash, now());
+  insert into public.reservations_deleted (id, created_at, count, session_id, ip_hash, device_id, fp_hash, deleted_at)
+  values (old.id, old.created_at, old.count, old.session_id, old.ip_hash, old.device_id, old.fp_hash, now());
   return old;
 end $function$
 ;
@@ -314,7 +318,7 @@ REVOKE ALL ON public.admin_deletions FROM PUBLIC, anon, authenticated;
 GRANT INSERT ON public.admin_deletions TO anon;
 
 CREATE OR REPLACE VIEW public.admin_deleted_reservations WITH (security_invoker=false) AS
-  SELECT d.id, d.count, d.session_id, d.ip_hash, d.created_at, d.deleted_at
+  SELECT d.id, d.count, d.session_id, d.ip_hash, d.created_at, d.deleted_at, d.device_id, d.fp_hash
   FROM public.reservations_deleted d
   JOIN public.admin_deletions a ON a.id = d.id;
 REVOKE ALL ON public.admin_deleted_reservations FROM PUBLIC, anon, authenticated;
