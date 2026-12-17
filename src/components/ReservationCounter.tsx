@@ -273,7 +273,8 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
 
       // 分布・合計はバケットごとに集計（件数だけ取得してrow limit回避）
       const bucketCounts = await Promise.all(BUCKETS.map(async bucket => {
-        let url = `${SUPABASE_URL}/rest/v1/reservations?select=id&${SKIP_COUNT}&count=gte.${bucket.min}`;
+        // 分布には、いたずらの多い999枚も数えない（合計には入る）
+        let url = `${SUPABASE_URL}/rest/v1/reservations?select=id&${SKIP_COUNT}&count=neq.999&count=gte.${bucket.min}`;
         if (bucket.max !== Infinity) url += `&count=lte.${bucket.max}`;
         const r = await fetch(url, { headers: { ...SUPABASE_HEADERS, Prefer: 'count=exact' } });
         const range = r.headers.get('content-range') || '';
