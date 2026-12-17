@@ -969,13 +969,19 @@ async function loadIpHistory() {
     });
     const ips = Object.entries(byIp).sort((a, b) => b[1].n - a[1].n || b[1].total - a[1].total);
     const multi = ips.filter(([, g]) => g.n > 1);
+    // 2回以上のIPには、IPごとに別々の色を付ける（回数の多い順に色を割り当てる）
+    const PALETTE = ['#ffd6d6', '#d6e8ff', '#d9f5d6', '#fff0b3', '#ead6ff', '#ffe0c2', '#c9f2ef', '#f5d6ec', '#e3e3e3', '#e6f0c2'];
+    const ipColor = {};
+    multi.forEach(([h], i) => { ipColor[h] = PALETTE[i % PALETTE.length]; });
 
     const cell = 'padding:4px 10px';
     const head = 'padding:6px 10px;text-align:left';
-    const ipTag = (h) => `<span style="font-family:monospace;font-size:11px">${h.slice(0, 8)}</span>`;
+    const ipTag = (h) => ipColor[h]
+      ? `<span style="font-family:monospace;font-size:11px;font-weight:bold;background:${ipColor[h]};border:1px solid rgba(0,0,0,.15);border-radius:4px;padding:1px 5px">${h.slice(0, 8)}</span>`
+      : `<span style="font-family:monospace;font-size:11px">${h.slice(0, 8)}</span>`;
     const breakdown = (counts) => Object.entries(counts).sort((a, b) => b[0] - a[0]).map(([c, n]) => `${c}枚×${n}`).join('、');
 
-    const ipRows = (multi.length ? multi : ips.slice(0, 10)).map(([h, g]) => `<tr style="${g.n > 1 ? 'background:#fff7ec' : ''}">
+    const ipRows = (multi.length ? multi : ips.slice(0, 10)).map(([h, g]) => `<tr style="${ipColor[h] ? `background:${ipColor[h]}` : ''}">
         <td style="${cell}">${ipTag(h)}</td>
         <td style="${cell};font-weight:bold">${g.n}回</td>
         <td style="${cell}">${g.total.toLocaleString()}枚</td>
@@ -986,10 +992,10 @@ async function loadIpHistory() {
 
     const listRows = all.slice(0, 1000).map((r) => {
       const n = r.ip_hash ? byIp[r.ip_hash].n : 0;
-      return `<tr style="${n > 1 ? 'background:#fff7ec' : ''}">
+      return `<tr style="${r.ip_hash && ipColor[r.ip_hash] ? `background:${ipColor[r.ip_hash]}` : ''}">
         <td style="${cell};font-weight:${r.count === 99 ? 'bold' : 'normal'}">${r.count}枚</td>
         <td style="${cell};font-size:12px">${toJst(r.created_at)}</td>
-        <td style="${cell}">${r.ip_hash ? ipTag(r.ip_hash) : '<span style="color:#bbb;font-size:11px">未記録</span>'}${n > 1 ? ` <span style="color:#e67e22;font-size:11px">⚠️ 同じIP${n}回</span>` : ''}</td>
+        <td style="${cell}">${r.ip_hash ? ipTag(r.ip_hash) : '<span style="color:#bbb;font-size:11px">未記録</span>'}${n > 1 ? ` <span style="color:#555;font-size:11px">同じIP${n}回</span>` : ''}</td>
         <td style="${cell}"><span style="font-family:monospace;font-size:11px;color:#888">${(r.session_id || '').slice(0, 8)}</span></td>
         <td style="padding:4px 6px"><button onclick="deleteEntry('${r.id}')" style="background:#e74c3c;color:white;border:none;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:12px">削除</button></td>
       </tr>`;
@@ -1015,7 +1021,7 @@ async function loadIpHistory() {
           ${listRows}
         </table>
       </div>
-      <div style="margin-top:8px;font-size:11px;color:#999">オレンジは同じIPが複数回（同じWi-Fiや回線の別の人のこともあります） / セッション数が多いのに同じIP＝タブを開き直して何度も入れている可能性 / IPの「未記録」は12/17 13時ごろより前の申告 / 削除済みの申告はここには出ません</div>
+      <div style="margin-top:8px;font-size:11px;color:#999">色付きの行は同じIPが複数回。同じ色＝同じIP（同じWi-Fiや回線の別の人のこともあります） / セッション数が多いのに同じIP＝タブを開き直して何度も入れている可能性 / IPの「未記録」は12/17 13時ごろより前の申告 / 削除済みの申告はここには出ません</div>
     `;
   } catch(e) {
     el.textContent = '❌ 取得失敗: ' + e.message;
