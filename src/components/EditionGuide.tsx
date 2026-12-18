@@ -20,7 +20,7 @@ const EDITIONS: Edition[] = [
   { name: '初回限定盤A', image: '/editions/zayu-a.jpg', head: 'bg-[#D3202A]', pale: 'bg-[#FDECEC]', price: '¥1,800' },
   { name: '初回限定盤B', image: '/editions/zayu-b.jpg', head: 'bg-[#3E9C8C]', pale: 'bg-[#E8F5F2]', price: '¥1,800' },
   { name: '通常盤', image: '/editions/zayu-normal.jpg', head: 'bg-[#34435A]', pale: 'bg-[#ECEFF3]', price: '¥1,320' },
-  { name: 'FC会員限定盤', image: '/editions/famikura-store.png', logo: true, head: 'bg-[#8B5CC8]', pale: 'bg-[#F2ECFA]', price: '¥1,800' },
+  { name: 'FC会員限定盤', image: '/editions/zayu-fc.jpg', head: 'bg-[#8B5CC8]', pale: 'bg-[#F2ECFA]', price: '¥1,800' },
 ];
 
 // 表の行。並びは EDITIONS と同じ（A / B / 通常 / FC）

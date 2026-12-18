@@ -18,8 +18,8 @@ export const SKUS: { id: Sku; name: string; short: string; price: number; icon: 
   { id: 'bBd', name: '初回限定盤B（Blu-ray）', short: 'B Blu-ray', price: 1800, icon: ['/editions/zayu-b.jpg'], unit: '枚' },
   { id: 'bDvd', name: '初回限定盤B（DVD）', short: 'B DVD', price: 1800, icon: ['/editions/zayu-b.jpg'], unit: '枚' },
   { id: 'normal', name: '通常盤', short: '通常盤', price: 1320, icon: ['/editions/zayu-normal.jpg'], unit: '枚' },
-  { id: 'fcBd', name: 'FC会員限定盤（Blu-ray）', short: 'FC Blu-ray', price: 1800, icon: ['/editions/famikura-store.png'], unit: '枚', fc: true },
-  { id: 'fcDvd', name: 'FC会員限定盤（DVD）', short: 'FC DVD', price: 1800, icon: ['/editions/famikura-store.png'], unit: '枚', fc: true },
+  { id: 'fcBd', name: 'FC会員限定盤（Blu-ray）', short: 'FC Blu-ray', price: 1800, icon: ['/editions/zayu-fc.jpg'], unit: '枚', fc: true },
+  { id: 'fcDvd', name: 'FC会員限定盤（DVD）', short: 'FC DVD', price: 1800, icon: ['/editions/zayu-fc.jpg'], unit: '枚', fc: true },
 ];
 
 export const ZERO: Counts = { aBd: 0, aDvd: 0, bBd: 0, bDvd: 0, normal: 0, fcBd: 0, fcDvd: 0, setBd: 0, setDvd: 0 };
