@@ -16,6 +16,8 @@ interface ReservationRow {
 const MAX_COUNT = 99;
 // 1〜3位に使う申告の締め（日本時間12/15 0時より前＝12/14までの分）
 const TOP3_BEFORE = '2026-12-15T00:00:00+09:00';
+// 1〜3位の表示。いったん隠す（戻すときは true にする）。隠している間は取りにも行かない
+const SHOW_TOP3 = false;
 // 上限いっぱいの99枚と、ブロックしたIPの申告は、合計・分布に数えない（申告は残る。管理ページでは見える）
 // 何度も入力をくり返したIP（暗号にしたもの）。ここにある人の申告は、何枚でも合計・分布に数えない
 // リストは public/blocked-ips.json（管理ページの「ブロック中」の印も同じファイルを見る）
@@ -302,12 +304,14 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
     const noCache: RequestInit = fresh ? { cache: 'reload' } : {};
     try {
       // 1〜3位は、999枚のいたずら入力が増える前（12/14まで）の申告から出す
-      const top3Res = await fetch(
-        `${SUPABASE_URL}/rest/v1/reservations?select=count&created_at=lt.${encodeURIComponent(TOP3_BEFORE)}&order=count.desc&limit=3`,
-        { headers: SUPABASE_HEADERS }
-      );
-      const top3Data: { count: number }[] = await top3Res.json();
-      if (Array.isArray(top3Data)) setTop3(top3Data.map(r => r.count));
+      if (SHOW_TOP3) {
+        const top3Res = await fetch(
+          `${SUPABASE_URL}/rest/v1/reservations?select=count&created_at=lt.${encodeURIComponent(TOP3_BEFORE)}&order=count.desc&limit=3`,
+          { headers: SUPABASE_HEADERS }
+        );
+        const top3Data: { count: number }[] = await top3Res.json();
+        if (Array.isArray(top3Data)) setTop3(top3Data.map(r => r.count));
+      }
 
       // 合計と分布は、データベースで枚数ごとの件数にまとめたもの（reservation_summary）から出す。
       // 受け取る量が小さいので、キャッシュは10秒（入れた・消したがすぐ反映される）
@@ -460,7 +464,7 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       </div>
 
       {/* TOP3 */}
-      {top3.length > 0 && (
+      {SHOW_TOP3 && top3.length > 0 && (
         <div className="flex gap-2 justify-center mb-2">
           {top3.map((count, i) => (
             <div key={i} className="flex flex-col items-center bg-white border border-choice/30 rounded-lg px-3 py-2 min-w-[72px]">
