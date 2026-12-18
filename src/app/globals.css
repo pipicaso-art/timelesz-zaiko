@@ -128,7 +128,16 @@ body {
   0% { opacity: 1; }
   50% { opacity: 0; }
 }
+/* 合計を隠すドットくんの、その場でのわらわら（上下左右） */
+.dot-jiggle { animation: dot-jiggle 1s ease-in-out infinite; }
+@keyframes dot-jiggle {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(var(--jx), calc(var(--jy) * -1)); }
+  50% { transform: translate(0, var(--jy)); }
+  75% { transform: translate(calc(var(--jx) * -1), calc(var(--jy) * -1)); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .dot-jiggle { animation: none; }
   .pixel-walk { animation: none; left: 50%; transform: translateX(-50%); }
   .pixel-step-a, .pixel-step-b { animation: none; }
   .pixel-step-b { opacity: 0; }

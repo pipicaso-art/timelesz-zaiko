@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRefreshOnReturn } from '@/lib/useRefreshOnReturn';
-import { MemberWalkAnimation } from './MemberWalkAnimation';
 import { ReservationCounter } from './ReservationCounter';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
 
@@ -113,9 +112,7 @@ export function SalesProgress({ children }: { children?: ReactNode }) {
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-      <div className="border-b border-gray-100 bg-white">
-        <MemberWalkAnimation />
-      </div>
+      {/* 上を歩くドットくんの帯は、合計を隠している間いったん外す（戻すときは MemberWalkAnimation をここに入れる） */}
       <div className="p-5">
         <ReservationCounter sales={sales} notes={children} />
       </div>

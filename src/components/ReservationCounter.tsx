@@ -1,5 +1,6 @@
 'use client';
 
+import { HiddenTotal } from './HiddenTotal';
 import React, { useEffect, useRef, useState } from 'react';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
 import { useRefreshOnReturn } from '@/lib/useRefreshOnReturn';
@@ -453,10 +454,8 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       {/* 合計枚数 */}
       <div className="text-center mb-4">
         <p className="text-xs text-gray-600 mb-1">ファン申告合計</p>
-        <p className="text-4xl font-black text-choice-vivid">
-          {total.toLocaleString('ja-JP')}
-          <span className="text-lg font-bold ml-1">枚</span>
-        </p>
+        {/* 合計はいったん隠す（未公開中）。数字は出さない */}
+        <HiddenTotal />
         <p className="text-xs text-gray-500 mt-1">※自己申告制・公式集計ではありません</p>
       </div>
 
