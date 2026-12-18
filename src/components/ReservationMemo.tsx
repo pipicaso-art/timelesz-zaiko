@@ -19,20 +19,16 @@ const STORES: { id: StoreId; name: string; badge: React.ReactNode }[] = [
     </span>) },
   { id: 'rakuten', name: '楽天ブックス', badge: (
     <span className="flex h-full w-full items-center justify-center rounded-md bg-white text-[13px] font-black text-[#BF0000]">楽天ブックス</span>) },
-  { id: 'tower', name: 'TOWER RECORDS ONLINE', badge: (
-    <span className="flex h-full w-full flex-col items-center justify-center rounded-md bg-[#FFD400] px-1 leading-tight">
-      <span className="text-[11px] font-black italic text-[#D6001C]">TOWER RECORDS</span>
-      <span className="mt-0.5 rounded-sm bg-[#D6001C] px-1.5 text-[8px] font-bold tracking-[0.3em] text-white">ONLINE</span>
-    </span>) },
+  { id: 'tower', name: 'TOWER RECORDS', badge: (
+    <span className="flex h-full w-full items-center justify-center rounded-md bg-[#FFD400] px-1 text-[13px] font-bold text-[#D6001C]">TOWER RECORDS</span>) },
   { id: 'amazon', name: 'Amazon', badge: (
     <span className="flex h-full w-full items-center justify-center gap-1 rounded-md bg-white">
       <span className="text-[15px] font-black text-gray-900">amazon</span>
       <span className="rounded bg-gray-500 px-1 text-[9px] font-bold text-white">CD</span>
     </span>) },
-  { id: 'hmv', name: 'HMV&BOOKS online', badge: (
-    <span className="flex h-full w-full flex-col items-center justify-center rounded-md bg-white leading-tight">
-      <span className="rounded bg-[#D1284A] px-1.5 py-0.5 text-[11px] font-bold text-white">HMV&amp;BOOKS</span>
-      <span className="text-[9px] font-bold text-gray-800">— online —</span>
+  { id: 'hmv', name: 'HMV&BOOKS', badge: (
+    <span className="flex h-full w-full items-center justify-center rounded-md bg-white">
+      <span className="rounded bg-[#D1284A] px-1.5 py-0.5 text-[clamp(11px,3.4vw,13px)] font-bold text-white">HMV&amp;BOOKS</span>
     </span>) },
   { id: 'seven', name: 'セブンネットショッピング', badge: (
     <span className="flex h-full w-full items-center justify-center rounded-md bg-white px-1 text-[11px] font-bold text-[#E60012]">
@@ -41,9 +37,8 @@ const STORES: { id: StoreId; name: string; badge: React.ReactNode }[] = [
   { id: 'other', name: 'その他', badge: (
     <span className="flex h-full w-full items-center justify-center rounded-md bg-gray-100 text-[13px] font-bold text-gray-700">その他のお店</span>) },
   // FC会員限定盤はファンクラブでしか買えないので、ファミクラストアだけで選べる
-  { id: 'famikura', name: 'ファミクラストア ONLINE', badge: (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src="/editions/famikura-store.png" alt="ファミクラストア ONLINE" className="h-full w-full rounded-md bg-white object-contain p-0.5" />) },
+  { id: 'famikura', name: 'ファミクラストア（FC限定）', badge: (
+    <span className="flex h-full w-full items-center justify-center rounded-md bg-white text-[13px] font-bold text-[#8B5CC8]">ファミクラストア（FC限定）</span>) },
 ];
 
 const PICKUPS: { id: Pickup; label: string }[] = [
