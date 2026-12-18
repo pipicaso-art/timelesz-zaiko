@@ -47,7 +47,8 @@ const PICKUPS: { id: Pickup; label: string }[] = [
   { id: 'konbini', label: 'コンビニ受け取り' },
 ];
 
-type Entry = { id: string; store: StoreId; otherName?: string; counts: Partial<Counts>; pickup: Pickup };
+// savedAt は、そのお店の記録を入れた（直した）日。一覧に「○月○日現在」と出す
+type Entry = { id: string; store: StoreId; otherName?: string; counts: Partial<Counts>; pickup: Pickup; savedAt?: string };
 type Saved = { entries: Entry[]; updatedAt: string | null };
 type Draft = { id: string | null; store: StoreId; otherName: string; counts: Counts; pickup: Pickup };
 
@@ -61,6 +62,9 @@ export function ReservationMemo() {
   const [saved, setSaved] = useState<Saved>({ entries: [], updatedAt: null });
   const [draft, setDraft] = useState<Draft | null>(null);
   const [msg, setMsg] = useState('');
+  // 「消す」を押した記録。X などのアプリ内ブラウザでは確認の小窓（confirm）が出ずに何も起きないので、画面の中で確かめる
+  const [askDel, setAskDel] = useState<string | null>(null);
+  const [showTotal, setShowTotal] = useState(false);
 
   // この端末に残しておいた内容を読み込む
   useEffect(() => {
@@ -91,7 +95,7 @@ export function ReservationMemo() {
     if (Object.keys(counts).length === 0) { setMsg('枚数を1つ以上入れてね'); return; }
     const entry: Entry = {
       id: draft.id ?? Math.random().toString(36).slice(2) + Date.now().toString(36),
-      store: draft.store, counts, pickup: draft.pickup,
+      store: draft.store, counts, pickup: draft.pickup, savedAt: new Date().toISOString(),
       ...(draft.store === 'other' ? { otherName: draft.otherName.trim() } : {}),
     };
     write(draft.id ? saved.entries.map((e) => (e.id === draft.id ? entry : e)) : [...saved.entries, entry]);
@@ -99,13 +103,18 @@ export function ReservationMemo() {
     setMsg('保存しました');
   }
   function remove(id: string) {
-    if (!confirm('この記録を消しますか？')) return;
+    setAskDel(null);
     write(saved.entries.filter((e) => e.id !== id));
     if (draft?.id === id) setDraft(null);
   }
 
-  const total = saved.entries.reduce((t, e) => t + entryTotal(e.counts), 0);
-  const updated = saved.updatedAt ? new Date(saved.updatedAt) : null;
+  // 「12月18日現在」。日付の記録が無い古い記録は、最後に保存した日を出す
+  const dayOf = (e: Entry) => {
+    const iso = e.savedAt ?? saved.updatedAt;
+    if (!iso) return '';
+    const d = new Date(iso);
+    return `${d.getMonth() + 1}月${d.getDate()}日現在`;
+  };
   const setCount = (id: Sku, f: (v: number) => number) =>
     setDraft((d) => (d ? { ...d, counts: { ...d.counts, [id]: clamp(f(d.counts[id])) } } : d));
 
@@ -168,7 +177,7 @@ export function ReservationMemo() {
         ) : (
           <ul className="divide-y divide-gray-200">
             {saved.entries.map((e) => (
-              <li key={e.id} className="flex items-start gap-2 p-2.5">
+              <li key={e.id} className="flex flex-wrap items-start gap-2 p-2.5">
                 <button type="button" onClick={() => edit(e)} className="min-w-0 flex-1 text-left" aria-label={`${storeName(e)}の記録を直す`}>
                   <span className="block text-sm font-bold text-gray-900">{storeName(e)}</span>
                   <span className="block text-xs text-gray-700 leading-relaxed">
@@ -181,22 +190,35 @@ export function ReservationMemo() {
                   </span>
                 </button>
                 <span className="shrink-0 text-right">
-                  <span className="block text-sm font-bold text-gray-900">{yen(entryTotal(e.counts))}</span>
-                  <button type="button" onClick={() => remove(e.id)} className="mt-1 text-[11px] text-gray-400 underline">消す</button>
+                  <span className="block text-[11px] text-gray-500 whitespace-nowrap">{dayOf(e)}</span>
+                  <button type="button" onClick={() => setAskDel(e.id)} className="mt-1 min-h-[32px] px-1 text-[11px] text-gray-400 underline">消す</button>
                 </span>
+                {askDel === e.id && (
+                  <span className="basis-full flex items-center justify-end gap-2 text-xs">
+                    <span className="font-bold text-gray-800">この記録を消しますか？</span>
+                    <button type="button" onClick={() => setAskDel(null)} className="btn btn-plain min-h-[36px] px-3 text-xs">やめる</button>
+                    <button type="button" onClick={() => remove(e.id)} className="btn btn-action min-h-[36px] px-3 text-xs">消す</button>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
         )}
-        <div className="border-t border-gray-200 p-3">
-          <div className="flex items-baseline justify-between">
-            <span className="text-sm font-bold text-gray-900">合計</span>
-            <span className="text-2xl font-black text-choice-vivid">{yen(total)}</span>
+        {saved.entries.length > 0 && (
+          // 合計は、知りたい人だけが押して見る
+          <div className="border-t border-gray-200 p-3">
+            <button type="button" onClick={() => setShowTotal((v) => !v)} aria-expanded={showTotal}
+              className="w-full text-center text-sm font-bold text-action underline underline-offset-4">
+              {showTotal ? '合計をかくす' : '合計を知りたい方はこちら'}
+            </button>
+            {showTotal && (
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-sm font-bold text-gray-900">合計</span>
+                <span className="text-2xl font-black text-choice-vivid">{yen(saved.entries.reduce((t, e) => t + entryTotal(e.counts), 0))}</span>
+              </div>
+            )}
           </div>
-          {updated && (
-            <p className="text-right text-[11px] text-gray-500">{updated.getMonth() + 1}月{updated.getDate()}日現在</p>
-          )}
-        </div>
+        )}
       </div>
       <SaveTips name="記録" start="記録し始めてね" />
       <p className="mt-3 text-[10px] leading-snug text-gray-400">

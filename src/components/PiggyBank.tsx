@@ -34,6 +34,8 @@ const MAX_SHOWN = 25; // 積み上げて見せる枚数の上限。超えた分�
 export function PiggyBank() {
   const [data, setData] = useState<Saved>(EMPTY);
   const [loaded, setLoaded] = useState(false);
+  // 「0にもどす」の確認。アプリ内ブラウザでは confirm の小窓が出ないので、画面の中で確かめる
+  const [askReset, setAskReset] = useState(false);
 
   // この端末に残しておいた内容を読み込む
   useEffect(() => {
@@ -144,11 +146,18 @@ export function PiggyBank() {
             </div>
           </li>
         ))}
-        <li className="flex justify-end">
-          <button type="button" className="btn btn-plain min-h-[36px] text-xs text-gray-500"
-            onClick={() => { if (confirm('入れた回数と項目を全部消して、0にもどしますか？')) setData(EMPTY); }}>
-            0にもどす
-          </button>
+        <li className="flex flex-wrap items-center justify-end gap-2">
+          {askReset ? (
+            <>
+              <span className="text-xs font-bold text-gray-800">全部消して0にもどしますか？</span>
+              <button type="button" className="btn btn-plain min-h-[36px] px-3 text-xs" onClick={() => setAskReset(false)}>やめる</button>
+              <button type="button" className="btn btn-action min-h-[36px] px-3 text-xs" onClick={() => { setData(EMPTY); setAskReset(false); }}>0にもどす</button>
+            </>
+          ) : (
+            <button type="button" className="btn btn-plain min-h-[36px] text-xs text-gray-500" onClick={() => setAskReset(true)}>
+              0にもどす
+            </button>
+          )}
         </li>
       </ul>
 
