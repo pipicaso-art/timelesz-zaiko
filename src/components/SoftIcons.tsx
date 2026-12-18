@@ -47,6 +47,24 @@ export function PiggyCoinIcon({ className }: { className?: string }) {
   );
 }
 
+// 横顔の頭の中に時計：あなたの予約枚数を記憶する
+export function MemoryClockIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true" fill="none" stroke={LINE} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      {/* 右向きの横顔（おでこ・鼻・口・あご・首） */}
+      <path d="M8 35.5v-5.2C5.2 27.6 4 24 4.4 19.6 5.2 10.4 12.4 4.5 21 4.5c7.6 0 12.8 4.8 13.4 11.4l.2 2.4 2.8 4.6c.4.7 0 1.4-.8 1.4H34v3.2c0 .6.1 1.2-.4 1.6.5.5.6 1.4 0 2-.4.4-.4.9-.2 1.4.6 1.6-.6 3-2.4 3H25.5v3.4" fill="#E9E3F7" />
+      {/* 頭の中の時計 */}
+      <circle cx="19" cy="17.5" r="8.2" fill="#FFFFFF" />
+      <circle cx="19" cy="17.5" r="8.2" stroke="#B7A6E3" strokeWidth="1.2" />
+      <path d="M19 11.4v.1M25.1 17.5h-.1M19 23.6v-.1M12.9 17.5h.1" stroke="#B7A6E3" strokeWidth="1.6" />
+      <path d="M19 17.5v-4.4M19 17.5l3.2 2" strokeWidth="1.6" />
+      <circle cx="19" cy="17.5" r="1" fill={LINE} stroke="none" />
+      {/* ほっぺ */}
+      <ellipse cx="29.6" cy="24.2" rx="1.8" ry="1" fill="#F7A8C4" stroke="none" />
+    </svg>
+  );
+}
+
 // 開くボタンの右の印。開くと上向きになる
 export function ChevronIcon({ className }: { className?: string }) {
   return (

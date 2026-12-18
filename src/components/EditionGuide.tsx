@@ -1,6 +1,7 @@
 import { PurchasePlanner } from './PurchasePlanner';
 import { PiggyBank } from './PiggyBank';
-import { CdGiftIcon, ChevronIcon, PiggyCoinIcon } from './SoftIcons';
+import { ReservationMemo } from './ReservationMemo';
+import { CdGiftIcon, ChevronIcon, MemoryClockIcon, PiggyCoinIcon } from './SoftIcons';
 
 // 発売形態の説明（トップページの動画の下）。CDの発売ごとに、画像（public/editions/）と中身を差し替える
 // 中身は公式の案内（BONUS_URL）から写している
@@ -189,6 +190,16 @@ export function EditionGuide() {
           <ChevronIcon className="w-5 h-5 shrink-0 text-gray-500 transition-transform group-open/fold:rotate-180" />
         </summary>
         <PiggyBank />
+      </details>
+
+      {/* あなたの予約枚数を記憶する。押すと開く */}
+      <details className="group/fold mt-3 rounded-xl border border-gray-300 bg-white">
+        <summary className="flex items-center gap-3 min-h-[60px] px-3 py-2 cursor-pointer list-none rounded-xl hover:bg-gray-50 [&::-webkit-details-marker]:hidden group-open/fold:rounded-b-none group-open/fold:border-b group-open/fold:border-gray-200">
+          <span className="w-11 h-11 shrink-0 rounded-xl bg-[#F1ECFB] flex items-center justify-center overflow-hidden"><MemoryClockIcon className="w-9 h-9" /></span>
+          <span className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-gray-900"><span className="inline-block">あなたの予約枚数を</span><span className="inline-block">記憶する</span></span>
+          <ChevronIcon className="w-5 h-5 shrink-0 text-gray-500 transition-transform group-open/fold:rotate-180" />
+        </summary>
+        <ReservationMemo />
       </details>
 
     </section>
