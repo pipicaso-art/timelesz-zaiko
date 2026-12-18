@@ -1,15 +1,11 @@
 import Link from 'next/link';
 import { PrefectureList } from './PrefectureList';
 import { RecentUpdates } from './RecentUpdates';
-import { SalesProgress } from './SalesProgress';
 
 export function Sidebar() {
   return (
     <aside className="w-72 shrink-0 hidden lg:block">
       <div className="sticky top-20 space-y-4">
-        {/* 売上進捗 */}
-        <SalesProgress />
-
         {/* 最近の更新 */}
         <div className="card p-4">
           <h2 className="text-sm font-bold text-gray-900 mb-3 uppercase tracking-wider">

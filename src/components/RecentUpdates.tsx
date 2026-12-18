@@ -24,11 +24,16 @@ interface RecentUpdate {
   } | null;
 }
 
+// 横の欄が出る幅（Sidebar の lg:block と同じ 1024px）
+const WIDE = '(min-width: 1024px)';
+
 export function RecentUpdates() {
   const [updates, setUpdates] = useState<RecentUpdate[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
+    // 横の欄はPCの広い画面でだけ見える。スマホでは見えないので読み込まない（通信の回数を減らす）
+    if (!window.matchMedia(WIDE).matches) return;
     fetch(
       `${SUPABASE_URL}/rest/v1/stock_updates?select=id,edition,quantity_range,quantity,note,created_at,stores(id,name,prefecture,prefecture_code)&created_at=gte.${STOCK_RESET_AT}&order=created_at.desc&limit=10`,
       { headers: SUPABASE_HEADERS }
@@ -40,7 +45,13 @@ export function RecentUpdates() {
       })
       .catch(() => setLoading(false));
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    // スマホを横にした・画面を広げたときに読み込む
+    const mq = window.matchMedia(WIDE);
+    mq.addEventListener('change', load);
+    return () => mq.removeEventListener('change', load);
+  }, [load]);
   // ホーム画面のアプリに戻ってきたら取り直す
   useRefreshOnReturn(load);
 

@@ -217,7 +217,7 @@
   <select id="filterPref" onchange="filterTable()">
     <option value="">都道府県：すべて</option>
   </select>
-  <button class="btn-blue" onclick="loadStores()">🔄 再読み込み</button>
+  <button class="btn-blue" onclick="loadStores()">🔄 店舗一覧を読み込む</button>
   <button class="btn-gray" onclick="markAllVisible('delete')">表示中をすべて削除</button>
   <button class="btn-gray" onclick="markAllVisible('keep')">表示中をすべて保持</button>
 </div>
@@ -714,7 +714,8 @@ let ipRangeHours = 24;
 const blockedReady = fetch('/blocked-ips.json', { cache: 'no-store' })
   .then((r) => r.json()).then((j) => new Set((j.ips || []).map((x) => x.ip))).catch(() => new Set());
 const blockBadge = '<span style="display:inline-block;margin-left:4px;background:#2c3e50;color:white;border-radius:3px;padding:0 5px;font-size:10px;font-weight:bold">🚫ブロック中</span>';
-loadStores();
+// 店舗一覧は大きい（約2,000件・住所つき）ので、開いたときには読まず、ボタンを押したときだけ読む
+document.getElementById('tbody').innerHTML = '<tr><td colspan="7" class="loading">「🔄 店舗一覧を読み込む」を押すと出ます（通信量を減らすため、最初は読み込みません）</td></tr>';
 loadSalesCount();
 loadVisitStats();
 loadActionStats();
@@ -814,6 +815,35 @@ async function loadVisitStats() {
   }
 }
 
+// 申告全体の件数と枚数。全件を受け取らず、データベースのまとめ（reservation_summary、99枚は入らない）と
+// 99枚の件数だけをもらって足す（通信量を減らす）。まとめが使えないときは全件を数える
+async function getRawTotals() {
+  try {
+    const [r, r99] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/reservation_summary?blocked=%7B%7D`, { headers: HEADERS }),
+      fetch(`${SUPABASE_URL}/rest/v1/reservations?select=id&count=eq.99&limit=1`, { headers: { ...HEADERS, 'Prefer': 'count=exact' } }),
+    ]);
+    const rows = await r.json();
+    const n99 = parseInt((r99.headers.get('content-range') || '').split('/')[1], 10);
+    if (!r.ok || !Array.isArray(rows) || !Number.isFinite(n99)) throw new Error('summary');
+    return {
+      entries: rows.reduce((t, x) => t + Number(x.n), 0) + n99,
+      sheets: rows.reduce((t, x) => t + x.sheets * Number(x.n), 0) + 99 * n99,
+    };
+  } catch {
+    let page = 0, entries = 0, sheets = 0;
+    while (true) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/reservations?select=count&order=id&limit=1000&offset=${page * 1000}`, { headers: HEADERS });
+      const rows = await r.json();
+      if (!Array.isArray(rows) || rows.length === 0) break;
+      entries += rows.length; sheets += rows.reduce((t, x) => t + x.count, 0);
+      if (rows.length < 1000) break;
+      page++;
+    }
+    return { entries, sheets };
+  }
+}
+
 async function loadLargeEntries() {
   const el = document.getElementById('largeEntries');
   el.textContent = '読み込み中...';
@@ -833,9 +863,9 @@ async function loadLargeEntries() {
     // ip_hash の欄がまだ無いデータベースでも動くように、だめなら無しで取り直す
     const getLarge = () => getAll('count=gte.99&select=id,count,session_id,ip_hash,created_at&order=created_at.desc')
       .catch(() => getAll('count=gte.99&select=id,count,session_id,created_at&order=created_at.desc'));
-    const [data, everyCount, deletedLarge] = await Promise.all([
+    const [data, totals, deletedLarge] = await Promise.all([
       getLarge(),
-      getAll('select=count&order=id'),
+      getRawTotals(),
       getAdminDeleted('&count=gte.99'),
     ]);
     if (data.length === 0) {
@@ -846,7 +876,7 @@ async function loadLargeEntries() {
     const toJst = (iso) => new Date(new Date(iso).getTime() + 9*60*60*1000).toISOString();
     const sum = (rows) => rows.reduce((t, r) => t + r.count, 0);
     const largeSum = sum(data);
-    const allSum = sum(everyCount);
+    const allSum = totals.sheets;
     const pct = allSum ? (largeSum / allSum * 100).toFixed(1) : '0';
 
     // 枚数の区分ごと
@@ -906,7 +936,7 @@ async function loadLargeEntries() {
         ／ 合計 ${largeSum.toLocaleString()}枚
       </div>
       <div style="margin-bottom:12px;color:#555">
-        申告全体 ${everyCount.length.toLocaleString()}件・${allSum.toLocaleString()}枚のうち、99枚以上の分が <b>${pct}%</b>
+        申告全体 ${totals.entries.toLocaleString()}件・${allSum.toLocaleString()}枚のうち、99枚以上の分が <b>${pct}%</b>
         ／ 同じセッションIDから2回以上: ${dupSessions}人
         ／ 同じIPから2回以上: ${dupIps}か所（IP記録あり ${ipRecorded}件）
       </div>
@@ -1119,32 +1149,36 @@ async function loadActionStats() {
   try {
     // 累計（予約・削除）
     const [resRes, delRes] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/reservation_actions?select=id&action=eq.reserve`, {
+      fetch(`${SUPABASE_URL}/rest/v1/reservation_actions?select=id&action=eq.reserve&limit=1`, {
         headers: { ...HEADERS, 'Prefer': 'count=exact' }
       }),
-      fetch(`${SUPABASE_URL}/rest/v1/reservation_actions?select=id&action=eq.delete`, {
+      fetch(`${SUPABASE_URL}/rest/v1/reservation_actions?select=id&action=eq.delete&limit=1`, {
         headers: { ...HEADERS, 'Prefer': 'count=exact' }
       }),
     ]);
     const reserveTotal = (resRes.headers.get('content-range') || '').split('/')[1] || '0';
     const deleteTotal  = (delRes.headers.get('content-range') || '').split('/')[1] || '0';
 
-    // 日別（直近14日）
-    const since = new Date(Date.now() - 14*24*60*60*1000).toISOString();
-    const recentRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/reservation_actions?select=action,created_at&created_at=gte.${since}&order=created_at.desc&limit=5000`,
-      { headers: HEADERS }
-    );
-    const recent = await recentRes.json();
-
-    // 日別集計（JST）
+    // 日別（直近10日・日本時間）。一覧は受け取らず、日ごと・種類ごとの件数だけをもらう
+    const todayJst = new Date(Date.now() + 9*60*60*1000).toISOString().slice(0, 10);
+    const dayList = [];
+    for (let i = 0; i < 10; i++) {
+      const start = new Date(`${todayJst}T00:00:00+09:00`);
+      start.setUTCDate(start.getUTCDate() - i);
+      const end = new Date(start.getTime() + 24*60*60*1000);
+      dayList.push({ label: new Date(start.getTime() + 9*60*60*1000).toISOString().slice(0, 10), start: start.toISOString(), end: end.toISOString() });
+    }
+    const countOf = async (action, d) => {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/reservation_actions?select=id&action=eq.${action}&created_at=gte.${d.start}&created_at=lt.${d.end}&limit=1`,
+        { headers: { ...HEADERS, 'Prefer': 'count=exact' } });
+      const n = parseInt((r.headers.get('content-range') || '').split('/')[1], 10);
+      return Number.isFinite(n) ? n : 0;
+    };
     const byDay = {};
-    (Array.isArray(recent) ? recent : []).forEach(v => {
-      const jst = new Date(new Date(v.created_at).getTime() + 9*60*60*1000);
-      const day = jst.toISOString().slice(0, 10);
-      if (!byDay[day]) byDay[day] = { reserve: 0, delete: 0 };
-      byDay[day][v.action] = (byDay[day][v.action] || 0) + 1;
-    });
+    await Promise.all(dayList.map(async (d) => {
+      const [reserve, del] = await Promise.all([countOf('reserve', d), countOf('delete', d)]);
+      if (reserve || del) byDay[d.label] = { reserve, delete: del };
+    }));
 
     const days = Object.keys(byDay).sort().reverse().slice(0, 10);
     const tableRows = days.map(d =>
@@ -1208,16 +1242,8 @@ async function loadDistribution() {
 
     const totalEntries = bucketCounts.reduce((s, c) => s + c, 0);
 
-    // 合計枚数（ページング）
-    let page = 0, totalSheets = 0;
-    while (true) {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/reservations?select=count&limit=1000&offset=${page * 1000}`, { headers: HEADERS });
-      const rows = await r.json();
-      if (!Array.isArray(rows) || rows.length === 0) break;
-      totalSheets += rows.reduce((s, row) => s + row.count, 0);
-      if (rows.length < 1000) break;
-      page++;
-    }
+    // 合計枚数（データベースのまとめから）
+    const totalSheets = (await getRawTotals()).sheets;
 
     const rows = BUCKETS.map((b, i) => {
       const cnt = bucketCounts[i];
