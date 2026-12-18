@@ -3,6 +3,7 @@
 // 「あなたの予約枚数を記憶する」。お店のマークを押して、そのお店で予約した枚数と受け取り方を入れて保存する。
 // 保存した分は一覧と合計金額で出る。入れた内容はこの端末（ブラウザ）にだけ残り、サーバーには送らない
 import { useEffect, useState } from 'react';
+import { SaveTips } from './SaveTips';
 import { SKUS, ZERO, SkuIcon, SkuLabel, Stepper, clamp, yen, type Counts, type Sku } from './PurchasePlanner';
 
 const STORE_KEY = 'honkoto-reserve-memo-v1';
@@ -202,7 +203,8 @@ export function ReservationMemo() {
           )}
         </div>
       </div>
-      <p className="mt-2 text-[10px] leading-snug text-gray-400">
+      <SaveTips name="記録" start="記録し始めてね" />
+      <p className="mt-3 text-[10px] leading-snug text-gray-400">
         ※記録はこのスマホ（ブラウザ）の中だけに保存され、ほかの人には見えません。記録を押すと直せます。送料・手数料は含みません。
       </p>
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useRefreshOnReturn } from '@/lib/useRefreshOnReturn';
 import { MemberWalkAnimation } from './MemberWalkAnimation';
 import { ReservationCounter } from './ReservationCounter';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
@@ -41,7 +42,7 @@ function formatDate(d: string | null) {
 export function SalesProgress({ children }: { children?: ReactNode }) {
   const [stats, setStats] = useState<SongStats | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch(
       `${SUPABASE_URL}/rest/v1/song_stats?select=*&order=id.desc&limit=1`,
       { headers: SUPABASE_HEADERS }
@@ -52,6 +53,9 @@ export function SalesProgress({ children }: { children?: ReactNode }) {
       })
       .catch(() => {});
   }, []);
+  useEffect(() => { load(); }, [load]);
+  // ホーム画面のアプリに戻ってきたら取り直す
+  useRefreshOnReturn(load);
 
   if (!stats) {
     return (

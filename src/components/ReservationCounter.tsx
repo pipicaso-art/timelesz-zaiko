@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { SUPABASE_URL, SUPABASE_HEADERS } from '@/lib/supabase';
+import { useRefreshOnReturn } from '@/lib/useRefreshOnReturn';
 import blockedIps from '../../public/blocked-ips.json';
 
 interface ReservationRow {
@@ -291,6 +292,9 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
     }
     load();
   }, []);
+
+  // ホーム画面のアプリに戻ってきたら、合計・分布を取り直す
+  useRefreshOnReturn(() => { load(); });
 
   // fresh=true（申告・取り消しの直後）は、キャッシュの古い数字を使わず最新を取り直す
   async function load(fresh = false) {

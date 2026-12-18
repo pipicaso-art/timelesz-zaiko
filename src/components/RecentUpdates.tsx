@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useRefreshOnReturn } from '@/lib/useRefreshOnReturn';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { ja } from 'date-fns/locale';
@@ -27,7 +28,7 @@ export function RecentUpdates() {
   const [updates, setUpdates] = useState<RecentUpdate[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch(
       `${SUPABASE_URL}/rest/v1/stock_updates?select=id,edition,quantity_range,quantity,note,created_at,stores(id,name,prefecture,prefecture_code)&created_at=gte.${STOCK_RESET_AT}&order=created_at.desc&limit=10`,
       { headers: SUPABASE_HEADERS }
@@ -39,6 +40,9 @@ export function RecentUpdates() {
       })
       .catch(() => setLoading(false));
   }, []);
+  useEffect(() => { load(); }, [load]);
+  // ホーム画面のアプリに戻ってきたら取り直す
+  useRefreshOnReturn(load);
 
   if (loading) {
     return <div className="text-gray-400 text-sm animate-pulse">読み込み中...</div>;

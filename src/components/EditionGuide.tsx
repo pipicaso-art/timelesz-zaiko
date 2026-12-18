@@ -192,11 +192,11 @@ export function EditionGuide() {
         <PiggyBank />
       </details>
 
-      {/* あなたの予約枚数を記憶する。押すと開く */}
+      {/* 予約した枚数を記憶。押すと開く */}
       <details className="group/fold mt-3 rounded-xl border border-gray-300 bg-white">
         <summary className="flex items-center gap-3 min-h-[60px] px-3 py-2 cursor-pointer list-none rounded-xl hover:bg-gray-50 [&::-webkit-details-marker]:hidden group-open/fold:rounded-b-none group-open/fold:border-b group-open/fold:border-gray-200">
           <span className="w-11 h-11 shrink-0 rounded-xl bg-[#F1ECFB] flex items-center justify-center overflow-hidden"><MemoryClockIcon className="w-9 h-9" /></span>
-          <span className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-gray-900"><span className="inline-block">あなたの予約枚数を</span><span className="inline-block">記憶する</span></span>
+          <span className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-gray-900"><span className="inline-block">予約した枚数を記憶</span><span className="inline-block">✍️</span></span>
           <ChevronIcon className="w-5 h-5 shrink-0 text-gray-500 transition-transform group-open/fold:rotate-180" />
         </summary>
         <ReservationMemo />
