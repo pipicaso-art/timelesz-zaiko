@@ -18,6 +18,8 @@ const MAX_COUNT = 99;
 const TOP3_BEFORE = '2026-12-15T00:00:00+09:00';
 // 1〜3位の表示。いったん隠す（戻すときは true にする）。隠している間は取りにも行かない
 const SHOW_TOP3 = false;
+// 「予約枚数の分布」の表示。いったん隠す（戻すときは true にする）
+const SHOW_DISTRIBUTION = false;
 // 上限いっぱいの99枚と、ブロックしたIPの申告は、合計・分布に数えない（申告は残る。管理ページでは見える）
 // 何度も入力をくり返したIP（暗号にしたもの）。ここにある人の申告は、何枚でも合計・分布に数えない
 // リストは public/blocked-ips.json（管理ページの「ブロック中」の印も同じファイルを見る）
@@ -561,7 +563,7 @@ export function ReservationCounter({ sales, notes }: { sales: React.ReactNode; n
       </summary>
       {sales}
       {/* 分布図 */}
-      {distribution.some(b => b.count > 0) && (() => {
+      {SHOW_DISTRIBUTION && distribution.some(b => b.count > 0) && (() => {
         const firstNonZero = distribution.findIndex(b => b.count > 0);
         const visibleDist = firstNonZero >= 0 ? distribution.slice(firstNonZero) : distribution;
         return (
