@@ -46,7 +46,7 @@ function Sprite({ shirt, hair, legs, className }: { shirt: string; hair: string;
 
 export function HiddenTotal() {
   return (
-    <div className="mx-auto flex max-w-[300px] flex-col items-center" role="img" aria-label="合計枚数は未公開中です">
+    <div className="mx-auto flex flex-col items-center" role="img" aria-label="合計枚数は、ドットくんたちがいったん隠しています">
       {/* ドットくんたちが、数字のあった場所でわらわら動いて隠す */}
       <div className="flex h-[60px] items-end justify-center -space-x-1.5">
         {CREW.map((m, i) => (
@@ -67,10 +67,12 @@ export function HiddenTotal() {
           </span>
         ))}
       </div>
-      {/* 「未公開中」の札 */}
-      <span className="mt-1.5 whitespace-nowrap rounded-full bg-gray-900/85 px-3 py-0.5 text-xs font-black tracking-widest text-white">
-        🔒 未公開中
-      </span>
+      {/* 未公開にしている理由 */}
+      <p className="-mx-3 mt-1 text-[max(8.5px,min(10px,calc((100vw-134px)/24.5)))] leading-relaxed text-gray-500">
+        現在いたずら対策はしっかりシステムで<span className="whitespace-nowrap">しています。</span><br />
+        数字が気になってソワソワする方もいるかと<br />
+        合計はいったんこの子達が隠しちゃいました
+      </p>
     </div>
   );
 }
